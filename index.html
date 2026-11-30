@@ -200,6 +200,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @media(pointer:coarse){.b{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 #editBar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--gl);border-top:1px solid var(--gb);font-size:13px}
 #editBar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}
+.tm.hk{opacity:1}.tm.hk .tx{opacity:.6}.tk{font-weight:800;letter-spacing:-3px;margin-left:5px;font-size:12px}.tk.s1,.tk.s2{opacity:.6}.tk.s3{color:#0a4fe0}
 .vb{width:16px;height:16px;vertical-align:-3px;margin-left:4px;flex:none;display:inline-block}
 .offnote{padding:16px 18px;text-align:center;font-size:13.5px;color:var(--mu);background:var(--gl);border-top:1px solid var(--gb);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
 </style>
@@ -495,7 +496,7 @@ function watchUser(id){
 }
 function startData(){
   db.ref('contacts/'+me.uid).on('value',s=>{contacts=s.val()||{};Object.keys(contacts).forEach(watchUser);renderList()},dbErr);
-  db.ref('unread/'+me.uid).on('value',s=>{unread=s.val()||{};if(cur&&unread[cur])db.ref('unread/'+me.uid+'/'+cur).remove();renderList()},dbErr);
+  db.ref('unread/'+me.uid).on('value',s=>{unread=s.val()||{};markDelivered();if(cur&&unread[cur])db.ref('unread/'+me.uid+'/'+cur).remove();renderList()},dbErr);
   db.ref('userGroups/'+me.uid).on('value',s=>{const l=s.val()||{};Object.keys(l).forEach(watchGroup);Object.keys(gwatch).forEach(g=>{if(!l[g])dropGroup(g)});renderGroups()},dbErr);
   db.ref('gunread/'+me.uid).on('value',s=>{gunread=s.val()||{};renderGroups()},dbErr);
   db.ref('callLogs/'+me.uid).limitToLast(100).on('value',s=>{const a=[];s.forEach(c=>{a.push(Object.assign({id:c.key},c.val()))});clogs=a.sort((x,y)=>y.ts-x.ts);clogs.forEach(c=>watchUser(c.peer));renderCalls();updBadges()},dbErr);
@@ -578,7 +579,8 @@ function mkBubble(m,key,my,gid){
     else if(m.kind==='file')h+='<div class="fc"><div class="tile">'+ICON_FILE+'</div><div class="fm"><b>'+esc(m.name||'file')+'</b><small>'+fsize(m.size)+'</small></div><div class="tile">'+ICON_DL+'</div></div>';
     if(m.text)h+=esc(m.text);
     h+='<button class="mb" aria-label="menu">▾</button>'}
-  h+='<small class="tm">'+(m.edited&&!m.deleted?t('edited')+' · ':'')+fmt(m.ts)+'</small>';
+  const tk=(!gid&&mine&&!m.deleted)?'<span class="tk s'+(m.seen?3:(m.dlv?2:1))+'">'+((m.seen||m.dlv)?'✓✓':'✓')+'</span>':'';
+  h+='<small class="tm hk"><span class="tx">'+(m.edited&&!m.deleted?t('edited')+' · ':'')+fmt(m.ts)+'</span>'+tk+'</small>';
   const rx=m.deleted?{}:(m.reactions||{}),cnt={};Object.values(rx).forEach(x=>{cnt[x]=(cnt[x]||0)+1});
   const rk=Object.keys(cnt);
   if(rk.length)h+='<div class="rxs">'+rk.map(x=>'<span class="rx'+(rx[me.uid]===x?' mine':'')+'" data-e="'+esc(x)+'">'+esc(x)+(cnt[x]>1?' '+cnt[x]:'')+'</span>').join('')+'</div>';
@@ -599,7 +601,7 @@ async function sendMedia(kind,file){
   if(curG)return sendG({kind:kind,name:file.name||'photo.jpg',size:file.size||0,mime:mime,data:data});
   const ts=firebase.database.ServerValue.TIMESTAMP,cid=cidOf(me.uid,to),base='chats/'+cid,key=db.ref(base+'/messages').push().key,up={};
   const label=kind==='image'?t('photoMsg'):'📎 '+file.name;
-  up[base+'/messages/'+key]={from:me.uid,to:to,text:'',ts:ts,kind:kind,name:file.name||'photo.jpg',size:file.size||0,mime:mime};
+  up[base+'/messages/'+key]=Object.assign({from:me.uid,to:to,text:'',ts:ts,kind:kind,name:file.name||'photo.jpg',size:file.size||0,mime:mime},users[to]&&users[to].online?{dlv:true}:{});
   up['media/'+cid+'/'+key]=data;
   up['userChats/'+me.uid+'/'+to]={text:label,ts:ts,mine:true,k:key};
   up['userChats/'+to+'/'+me.uid]={text:label,ts:ts,mine:false,k:key};
@@ -839,7 +841,7 @@ function openChat(uid){
     const near=box.scrollHeight-box.scrollTop-box.clientHeight<140||m.from===me.uid;
     const d=mkBubble(m,s.key,my);
     box.appendChild(d);if(near)box.scrollTop=box.scrollHeight;
-    if(m.from!==me.uid)db.ref('unread/'+me.uid+'/'+my).remove()},dbErr);
+    if(m.from!==me.uid){db.ref('unread/'+me.uid+'/'+my).remove();if(!m.seen){seenQ.push({my:my,key:s.key});flushSeen()}}},dbErr);
   msgRef.on('child_changed',s=>{if(cur!==my)return;const el=document.querySelector('#msgs [data-mk="'+s.key+'"]');if(el)el.replaceWith(mkBubble(s.val(),s.key,my))},dbErr);
   $('#mi').focus();
 }
@@ -847,13 +849,25 @@ $('#back').onclick=closeThread;
 async function sendMsg(){
   const v=$('#mi').value.trim();if(!v)return;if(curO)return sendOfficial(v);if(editing)return doEdit(v);if(curG){$('#mi').value='';return sendG({text:v})}if(!cur)return;const to=cur;$('#mi').value='';
   const ts=firebase.database.ServerValue.TIMESTAMP,base='chats/'+cidOf(me.uid,to),key=db.ref(base+'/messages').push().key,up={};
-  up[base+'/messages/'+key]={from:me.uid,to:to,text:v,ts:ts};
+  up[base+'/messages/'+key]=Object.assign({from:me.uid,to:to,text:v,ts:ts},users[to]&&users[to].online?{dlv:true}:{});
   up['userChats/'+me.uid+'/'+to]={text:v,ts:ts,mine:true,k:key};
   up['userChats/'+to+'/'+me.uid]={text:v,ts:ts,mine:false,k:key};
   up['unread/'+to+'/'+me.uid+'/'+key]=true;
   try{await db.ref().update(up);pushTo(to,me.name,v)}catch(e){$('#mi').value=v;dbErr(e)}
 }
 $('#sendBtn').onclick=sendMsg;$('#mi').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
+
+/* ---------- sent / delivered / seen ---------- */
+const dlvDone={},seenQ=[];
+function markDelivered(){
+  if(!me)return;const up={};let n=0;
+  Object.keys(unread).forEach(from=>Object.keys(unread[from]||{}).forEach(k=>{if(dlvDone[k])return;dlvDone[k]=1;up['chats/'+cidOf(me.uid,from)+'/messages/'+k+'/dlv']=true;n++}));
+  if(n)db.ref().update(up).catch(e=>console.error('dlv',e))}
+function flushSeen(){
+  if(document.hidden||!cur||!me)return;const up={};let n=0;
+  while(seenQ.length){const x=seenQ.shift();if(x.my!==cur)continue;const b='chats/'+cidOf(me.uid,x.my)+'/messages/'+x.key;up[b+'/seen']=true;up[b+'/dlv']=true;n++}
+  if(n)db.ref().update(up).catch(e=>console.error('seen',e))}
+document.addEventListener('visibilitychange',flushSeen);
 
 /* ---------- KodoChat Official (announcements) ---------- */
 const ADMIN_UID='hJRLfTOtoDOEQrlcY47zTHdzGKF2',OFF_NAME='KodoChat Official';
