@@ -605,7 +605,7 @@ async function sendMedia(kind,file){
   up['userChats/'+to+'/'+me.uid]={text:label,ts:ts,mine:false,k:key};
   up['unread/'+to+'/'+me.uid+'/'+key]=true;
   toast(t('sending'));
-  try{await db.ref().update(up)}catch(e){dbErr(e)}
+  try{await db.ref().update(up);pushTo(to,me.name,label)}catch(e){dbErr(e)}
 }
 $('#attBtn').onclick=e=>{e.stopPropagation();$('#attMenu').classList.toggle('hide')};
 document.addEventListener('click',()=>$('#attMenu').classList.add('hide'));
@@ -693,7 +693,7 @@ async function sendG(o){
   up['groups/'+g+'/last']={text:o.kind?(o.kind==='image'?t('photoMsg'):'📎 '+o.name):o.text,ts:ts,from:me.uid,k:key};
   Object.keys(G.members||{}).forEach(u=>{if(u!==me.uid)up['gunread/'+u+'/'+g+'/'+key]=true});
   if(o.kind)toast(t('sending'));
-  try{await db.ref().update(up)}catch(e){if(o.text)$('#mi').value=o.text;dbErr(e)}}
+  try{await db.ref().update(up);pushTo(Object.keys(G.members||{}).filter(u=>u!==me.uid),(G.name||'')+' · '+me.name,up['groups/'+g+'/last'].text)}catch(e){if(o.text)$('#mi').value=o.text;dbErr(e)}}
 let gmMode='create';
 function openGM(mode){
   gmMode=mode;$('#gmName').classList.toggle('hide',mode!=='create');$('#gmTitle').textContent=t(mode==='create'?'newGroup':'addMember');
@@ -851,7 +851,7 @@ async function sendMsg(){
   up['userChats/'+me.uid+'/'+to]={text:v,ts:ts,mine:true,k:key};
   up['userChats/'+to+'/'+me.uid]={text:v,ts:ts,mine:false,k:key};
   up['unread/'+to+'/'+me.uid+'/'+key]=true;
-  try{await db.ref().update(up)}catch(e){$('#mi').value=v;dbErr(e)}
+  try{await db.ref().update(up);pushTo(to,me.name,v)}catch(e){$('#mi').value=v;dbErr(e)}
 }
 $('#sendBtn').onclick=sendMsg;$('#mi').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
 
@@ -886,7 +886,18 @@ async function sendOfficial(v){
   const ts=firebase.database.ServerValue.TIMESTAMP,key=db.ref('announcements/messages').push().key,up={};
   up['announcements/messages/'+key]={from:me.uid,text:v,ts:ts};
   up['announcements/lastMsg']={text:v,ts:ts,from:me.uid,k:key};
-  try{await db.ref().update(up)}catch(e){$('#mi').value=v;dbErr(e)}}
+  try{await db.ref().update(up);pushSend({included_segments:['Total Subscriptions']},OFF_NAME,v)}catch(e){$('#mi').value=v;dbErr(e)}}
+
+/* ---------- OneSignal push sender (REST) ---------- */
+/* WARNING: this key is public to anyone who opens the site. Prefer moving pushSend() to a server/Cloud Function. */
+const OS_APP_ID='4cfff554-3db2-411f-a232-d4caa1ef3164';
+const OS_REST_KEY='os_v2_app_jt77kvb5wjar7irs2tfkd3zrmrejkxbqzk7eo74k3bl3jse34cvosmpyeaamsj6uopdewm2dnuqfpi7lyvpnxwslkpf52un2dw7kdoq';
+const OS_URL='https://api.onesignal.com/notifications?c=push';
+function pushSend(target,title,text){
+  try{fetch(OS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Key '+OS_REST_KEY},
+    body:JSON.stringify(Object.assign({app_id:OS_APP_ID,target_channel:'push',headings:{en:String(title||'KodoChat')},contents:{en:String(text||'').slice(0,200)||'...'}},target))})
+    .then(r=>{if(!r.ok)r.text().then(x=>console.error('push',r.status,x))}).catch(e=>console.error('push',e))}catch(e){console.error('push',e)}}
+function pushTo(uids,title,text){uids=[].concat(uids).filter(Boolean);if(uids.length)pushSend({include_aliases:{external_id:uids}},title,text)}
 
 /* ---------- settings ---------- */
 $('#openSet').onclick=()=>$('#settings').classList.remove('hide');
@@ -940,6 +951,7 @@ async function startCall(video){
   localStream=await getMedia(video);if(!localStream)return;
   const uid=cur;callMeta={to:uid,type:video?'video':'audio',ts:Date.now(),start:null};showCall(uid,video,t('calling'));
   bindCall(peer.call(uid,localStream,{metadata:{type:video?'video':'audio',name:me.name}}),video);
+  pushTo(uid,me.name,t(video?'incV':'incA'));
 }
 $('#vc').onclick=()=>startCall(true);$('#ac').onclick=()=>startCall(false);
 $('#accBtn').onclick=async()=>{
