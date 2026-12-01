@@ -171,6 +171,21 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pill{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--grad);color:var(--ink);font-weight:700;margin-left:6px}
 .sm{padding:7px 11px;border-radius:12px;font-size:12px;font-weight:700;background:var(--inp);border:1px solid var(--bd)}
 .sm.rd{color:#e5383b}
+#tyB{display:flex;align-items:center;gap:4px;padding:6px 18px;font-size:12.5px;color:var(--tyc,#16c8a0)}
+#tyB .td{width:7px;height:7px;border-radius:50%;background:var(--tyc,#16c8a0);animation:tyb 1.1s infinite ease-in-out}
+#tyB .td:nth-child(2){animation-delay:.18s}#tyB .td:nth-child(3){animation-delay:.36s}#tyB .tl{margin-left:6px}
+@keyframes tyb{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.sec{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mu);margin:18px 8px 8px}
+.lst{border-radius:26px;overflow:hidden;margin-bottom:12px;box-shadow:var(--sh);background:linear-gradient(145deg,var(--gl),var(--gl2));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--gb)}
+.sr{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;border:0;background:transparent;color:var(--tx);text-align:left;font:inherit;cursor:pointer;transition:background .15s}
+.sr+.sr{border-top:1px solid var(--bd)}.sr:hover,.sr:active{background:var(--gl2)}
+.sr .ti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--grad);flex:none;font-size:19px;box-shadow:0 4px 12px rgba(22,200,160,.35)}
+.sr b{display:block;font-size:15px}.sr small{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
+.sw{margin-left:auto;width:48px;height:29px;border-radius:99px;background:var(--bd);position:relative;flex:none;transition:.2s}.sw::after{content:'';position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0003;transition:.2s}.sw.on{background:var(--g2)}.sw.on::after{left:22px}
+.wpdot{margin-left:auto;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--bd),0 3px 8px #0002;flex:none}
+.wpg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;justify-items:center;padding:4px 0 10px}
+.wc{width:58px;height:58px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px #0003;cursor:pointer;display:grid;place-items:center;font-size:24px;color:var(--mu);position:relative;overflow:hidden;transition:transform .15s}.wc:active{transform:scale(.92)}
+.wc.on{outline:3px solid var(--g2);outline-offset:3px}.wc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .pl{min-width:210px}.po{position:relative;display:flex;justify-content:space-between;gap:10px;padding:7px 10px;margin-top:5px;border:1px solid #0003;border-radius:8px;overflow:hidden;cursor:pointer;font-size:14px}.po span{position:absolute;left:0;top:0;bottom:0;background:#1d9bf033}.po i,.po em{position:relative;font-style:normal}.po.on{border-color:#1d9bf0;font-weight:700}
 #rpBar{display:flex;gap:8px;align-items:center;padding:8px 14px;font-size:13px;background:var(--gl);border-top:1px solid var(--gb)}#rpBar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rq{border-left:3px solid #1d9bf0;padding:2px 8px;margin-bottom:4px;font-size:12.5px;opacity:.85;background:#0000000f;border-radius:6px}.rq b{display:block}
 .dl{width:32px;height:32px;border:0;background:transparent;color:var(--mu);opacity:.65;display:grid;place-items:center;flex:none;border-radius:50%;cursor:pointer}.dl:hover{color:#e5383b;opacity:1}.dl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -286,6 +301,7 @@ OneSignalDeferred.push(async function(OneSignal){
         <button class="ib" id="ac" aria-label="audio"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
       </div>
       <div id="msgs"></div>
+      <div id="tyB" class="hide"><span class="td"></span><span class="td"></span><span class="td"></span><span class="tl" id="tyL"></span></div>
       <div id="rpBar" class="hide"><span id="rpTxt"></span><button class="sm" id="rpX">✕</button></div>
       <div id="editBar" class="hide"><span id="editTxt"></span><button class="sm" id="editCancel" data-i="cancel"></button></div>
       <div class="compose"><button class="ib" id="attBtn" aria-label="attach"><svg viewBox="0 0 24 24"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 01-8-8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8-8"/></svg></button><div class="menu hide" id="attMenu"><button id="pickImg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><span data-i="photo"></span></button><button id="pickFile"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span data-i="file"></span></button></div><input type="file" id="imgIn" accept="image/*" multiple hidden><input type="file" id="fileIn" hidden><input id="mi" data-p="typeMsg" autocomplete="off"><button class="send" id="sendBtn" aria-label="send"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button></div>
@@ -304,8 +320,18 @@ OneSignalDeferred.push(async function(OneSignal){
       <div class="gt" data-i="language" style="margin-top:16px"></div>
       <div class="seg2" id="langSeg"><button class="opt" data-v="bn"><span>বাংলা</span></button><button class="opt" data-v="en"><span>English</span></button></div>
     </div>
-    <div class="grp"><button class="sm" id="starBtn" data-i="starList" style="width:100%;padding:12px;margin-bottom:6px"></button><button class="sm" id="savedBtn" data-i="savedMsg" style="width:100%;padding:12px;margin-bottom:6px"></button><button class="sm" id="wpBtn" style="width:100%;padding:12px;margin-bottom:6px"></button></div>
-    <div class="grp"><button class="sm" id="hsBtn" style="width:100%;padding:12px"></button></div>
+    <div class="sec" data-i="secPers"></div>
+    <div class="lst">
+      <button class="sr" id="wpBtn"><span class="ti">🎨</span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
+      <button class="sr" id="starBtn"><span class="ti">⭐</span><span><b data-i="starList"></b></span></button>
+      <button class="sr" id="savedBtn"><span class="ti">📝</span><span><b data-i="savedMsg"></b></span></button>
+      <button class="sr" id="tycBtn"><span class="ti">✍️</span><span><b data-i="tycT"></b><small data-i="tycSub"></small></span><span class="wpdot" id="tycDot"></span></button>
+    </div>
+    <div class="sec" data-i="secPriv"></div>
+    <div class="lst">
+      <button class="sr" id="hidBtn"><span class="ti">🙈</span><span><b data-i="hiddenChats"></b><small data-i="hiddenSub"></small></span></button>
+      <button class="sr" id="hsBtn"><span class="ti">👁</span><span><b data-i="lastSeenT"></b><small id="hsSub"></small></span><span class="sw" id="hsSw"></span></button>
+    </div>
     <div class="grp row"><div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b data-i="privacy"></b><p data-i="privTxt"></p></div></div>
     <a class="grp row" href="mailto:abdursaif.12@gmail.com"><div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg></div><div><b data-i="helpline"></b><p>abdursaif.12@gmail.com</p></div></a>
     <div class="grp row"><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></div><div><b data-i="about"></b><p data-i="aboutTxt"></p></div></div>
@@ -328,9 +354,11 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="qrm" class="sheet hide"><div class="box" style="text-align:center"><h2 data-i="myQr"></h2><div id="qrbox"></div><p class="s" data-i="qrHint" style="margin:0 0 10px"></p><div style="display:flex;gap:8px"><button class="btn gbtn" id="qrCopy" data-i="copyLink"></button><button class="btn gbtn" id="qrShare" data-i="shareLink"></button></div><button class="btn" id="qrScan" data-i="scanQr" style="margin-top:8px"></button><button class="link" id="qrClose" data-i="close" style="width:100%"></button></div></div>
 <div id="scan" class="hide"><video id="scv" playsinline muted></video><button id="scClose" aria-label="close">✕</button></div>
 <div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button></div></div></div>
-<div id="cm" class="sheet hide"><div class="box" style="padding:14px"><div class="mact"><button id="cmExp"><span data-i="expChat"></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmPin"><span></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
+<div id="cm" class="sheet hide"><div class="box" style="padding:14px"><div class="mact"><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmPin"><span></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
 <div id="fw" class="sheet hide"><div class="box" style="padding:14px;max-height:70vh;overflow:auto"><h3 data-i="fwdTo" style="margin-bottom:8px"></h3><div id="fwList"></div></div></div>
 <div id="ls" class="sheet hide"><div class="box" style="padding:14px;max-height:75vh;overflow:auto"><h3 id="lsT" style="margin-bottom:8px"></h3><div id="lsB"></div></div></div>
+<div id="wps" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 data-i="wallpaper" style="margin-bottom:14px"></h3><div class="wpg" id="wpG"></div></div></div>
+<div id="tcs" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 data-i="tycT" style="margin-bottom:14px"></h3><div class="wpg" id="tcG"></div></div></div>
 <div id="incoming" class="hide"><div class="box"><div class="av" id="iav"></div><h2 id="iname"></h2><p class="s" id="itype"></p>
   <div class="cb"><button class="rej" id="rejBtn">✖</button><button class="acc" id="accBtn">✔</button></div></div></div>
 
@@ -407,6 +435,12 @@ Object.assign(T.bn,{star:'স্টার দিন',unstar:'স্টার স
 Object.assign(T.en,{star:'Star',unstar:'Unstar',starred:'Starred',unstarred:'Unstarred',starList:'Starred messages',savedMsg:'Saved messages (my notes)',savedPh:'Write a note…',addB:'Add',none:'Nothing here',wallpaper:'Chat wallpaper',poll:'📊 Create poll',pollQ:'Enter the question',pollO:'Enter options separated by commas (2-6)',pollMin:'Add at least 2 options'});
 Object.assign(T.bn,{trans:'অনুবাদ করুন',expChat:'চ্যাট এক্সপোর্ট (ফাইল)',expEmpty:'এক্সপোর্ট করার মতো মেসেজ নেই'});
 Object.assign(T.en,{trans:'Translate',expChat:'Export chat (file)',expEmpty:'No messages to export'});
+Object.assign(T.bn,{secPers:'পার্সোনালাইজেশন',secPriv:'প্রাইভেসি',wpSub:'পছন্দের রঙ বেছে নিন',hiddenChats:'লুকানো চ্যাট',hiddenSub:'খুলতে ট্যাপ করুন, ✕ দিলে আবার তালিকায় আসবে',lastSeenT:'Last seen লুকান',hideChat:'চ্যাট লুকান',unhideChat:'চ্যাট আবার দেখান',chatHidden:'চ্যাট লুকানো হয়েছে (সেটিংস → লুকানো চ্যাট)',chatUnhidden:'চ্যাট আবার দেখানো হচ্ছে'});
+Object.assign(T.en,{secPers:'PERSONALIZATION',secPriv:'PRIVACY',wpSub:'Pick your favourite colour',hiddenChats:'Hidden chats',hiddenSub:'Tap to open, ✕ to show it in the list again',lastSeenT:'Hide last seen',hideChat:'Hide chat',unhideChat:'Unhide chat',chatHidden:'Chat hidden (Settings → Hidden chats)',chatUnhidden:'Chat is visible again'});
+Object.assign(T.bn,{pinEnter:'লুকানো চ্যাটের পিন দিন',pinNew:'নতুন পিন দিন (৪-৮ সংখ্যা)',pinConfirm:'পিনটি আবার দিন',pinSet:'পিন সেট হয়েছে',pinOff:'পিন সরানো হয়েছে',pinWrong:'পিন মিলছে না',pinMin:'কমপক্ষে ৪ সংখ্যা দিন',pinSetBtn:'🔒 পিন সেট করুন',pinRemBtn:'🔓 পিন সরান'});
+Object.assign(T.en,{pinEnter:'Enter hidden-chats PIN',pinNew:'Enter a new PIN (4-8 digits)',pinConfirm:'Re-enter the PIN',pinSet:'PIN set',pinOff:'PIN removed',pinWrong:'PIN does not match',pinMin:'Enter at least 4 digits',pinSetBtn:'🔒 Set PIN',pinRemBtn:'🔓 Remove PIN'});
+Object.assign(T.bn,{tycT:'টাইপিং ইন্ডিকেটরের রং',tycSub:'কেউ টাইপ করলে এই রঙে দেখাবে'});
+Object.assign(T.en,{tycT:'Typing indicator colour',tycSub:'Shown in this colour when someone types'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -522,7 +556,7 @@ function watchUser(id){
   watched[id].on('value',s=>{if(s.exists())users[id]=s.val();renderList();renderGroups();renderCalls();if(cur===id||curG)renderHeader()},dbErr);
 }
 function startData(){
-  db.ref('users/'+me.uid).off();db.ref('users/'+me.uid).on('value',s=>{myData=s.val()||{};$('#hsBtn').textContent=t(myData.hideSeen?'hsOn':'hsOff');renderList()},dbErr);
+  db.ref('users/'+me.uid).off();db.ref('users/'+me.uid).on('value',s=>{myData=s.val()||{};paintHs();renderList()},dbErr);
   db.ref('users/'+me.uid+'/typing').onDisconnect().remove();
   db.ref('contacts/'+me.uid).on('value',s=>{contacts=s.val()||{};Object.keys(contacts).forEach(watchUser);renderList()},dbErr);
   db.ref('unread/'+me.uid).on('value',s=>{unread=s.val()||{};markDelivered();if(cur&&unread[cur])db.ref('unread/'+me.uid+'/'+cur).remove();renderList()},dbErr);
@@ -540,7 +574,7 @@ function lookKey(v){v=v.trim().toLowerCase();
   const p=normPhone(v);return p?'p_'+p.replace('+',''):null}
 function renderList(){
   updBadges();renderAct();const q=$('#q').value.trim().toLowerCase(),L=$('#list'),look=isLookup(q);
-  const arr=[...new Set([...Object.keys(lastMsg),...Object.keys(contacts)])].filter(k=>users[k]&&(look||!q||(users[k].name||'').toLowerCase().includes(q)))
+  const arr=[...new Set([...Object.keys(lastMsg),...Object.keys(contacts)])].filter(k=>users[k]&&!isHid(k)&&(look||!q||(users[k].name||'').toLowerCase().includes(q)))
     .sort((a,b)=>((lastMsg[b]||{}).ts||0)-((lastMsg[a]||{}).ts||0)||(users[b].online?1:0)-(users[a].online?1:0)||(users[a].name||'').localeCompare(users[b].name||''));
   const rows=arr.map(k=>({k:k,ts:(lastMsg[k]||{}).ts||0}));
   if(!look&&(!q||OFF_NAME.toLowerCase().includes(q)))rows.push({k:'__official',ts:(ann&&ann.ts)||0,off:true});
@@ -703,7 +737,7 @@ function dropGroup(g){if(gwatch[g]){gwatch[g].forEach(x=>x.off());delete gwatch[
 const gcount=g=>Object.keys(gunread[g]||{}).length;
 function renderGroups(){
   updBadges();const L=$('#glist');if(!L)return;
-  const arr=Object.keys(groups).sort((a,b)=>((groups[b].last||{}).ts||groups[b].createdAt||0)-((groups[a].last||{}).ts||groups[a].createdAt||0));
+  const arr=Object.keys(groups).filter(g=>!isHid(g)).sort((a,b)=>((groups[b].last||{}).ts||groups[b].createdAt||0)-((groups[a].last||{}).ts||groups[a].createdAt||0));
   if(!arr.length){L.innerHTML='<div class="empty">'+t('noGroups')+'</div>';return}
   L.innerHTML='';
   arr.forEach(g=>{const G=groups[g],l=G.last,c=gcount(g),d=document.createElement('div');d.className='u'+(g===curG?' on':'');
@@ -885,7 +919,9 @@ $('#mmDel').onclick=async()=>{
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- chat ---------- */
-function renderHeader(){_rh0();if(cur&&!curG&&!curO&&users[cur]&&users[cur].typing===me.uid)$('#cst').textContent=t('typing')}
+function renderHeader(){_rh0();const ty=!!(cur&&!curG&&!curO&&users[cur]&&users[cur].typing===me.uid);
+  if(ty){$('#cst').textContent=t('typing');$('#tyL').textContent=((users[cur]||{}).name||'')+' '+t('typing')}
+  $('#cst').style.color=ty?'var(--tyc)':'';$('#tyB').classList.toggle('hide',!ty)}
 function _rh0(){if(curO)return renderOHeader();if(curG)return renderGHeader();const u=users[cur];if(!u)return;$('#cav').textContent=u.photo?'':ini(u.name);$('#cav').style.cssText=avStyle(u.photo,cur);$('#cst').className=u.online?'on':'';$('#cname').textContent=u.name;$('#cst').textContent=status(u)}
 function openChat(uid){
   saveDraft();setTyping(null);cancelEdit();cur=uid;curG=null;curO=false;if(oRef)oRef.off();syncCompose();if(gmsgRef)gmsgRef.off();if(msgRef)msgRef.off();$('#vc').classList.remove('hide');$('#ac').classList.remove('hide');
@@ -1000,7 +1036,7 @@ $('#mmReply').onclick=()=>{const c=mctx;closeMenu();if(!c||c.m.deleted)return;
 const mk=()=>cur||curG,hasF=(f,k)=>!!(myData[f]&&myData[f][k]);
 $('#moreBtn').onclick=()=>{const k=mk();if(!k)return;
   $('#cmPin span').textContent=t(hasF('pins',k)?'unpin':'pinChat');$('#cmMute span').textContent=t(hasF('muted',k)?'unmute':'mute');
-  $('#cmBlock span').textContent=t(hasF('blocked',k)?'unblock':'block');$('#cmRep span').textContent=t('reportU');
+  $('#cmBlock span').textContent=t(hasF('blocked',k)?'unblock':'block');$('#cmRep span').textContent=t('reportU');$('#cmHide span').textContent=t(isHid(k)?'unhideChat':'hideChat');
   ['#cmPin','#cmBlock','#cmRep'].forEach(s=>$(s).classList.toggle('hide',!cur));$('#cm').classList.remove('hide')};
 $('#cm').onclick=e=>{if(e.target.id==='cm')$('#cm').classList.add('hide')};
 function tog(f,k){const r=db.ref('users/'+me.uid+'/'+f+'/'+k);(hasF(f,k)?r.remove():r.set(true)).catch(dbErr);$('#cm').classList.add('hide')}
@@ -1057,22 +1093,46 @@ function showSaved(){const a=ldJ(svK(),'[]');$('#lsT').textContent='📝 '+t('sa
   a.forEach((x,i)=>lsRow(fmt(x.ts),x.t,()=>{a.splice(i,1);svJ(svK(),a);showSaved()},()=>{navigator.clipboard&&navigator.clipboard.writeText(x.t).then(()=>toast(t('copied'))).catch(()=>{})}));
   $('#ls').classList.remove('hide')}
 $('#starBtn').onclick=showStars;$('#savedBtn').onclick=showSaved;
-const WP=['','linear-gradient(160deg,#d4fc79,#96e6a1)','linear-gradient(160deg,#a1c4fd,#c2e9fb)','linear-gradient(160deg,#fbc2eb,#a6c1ee)','linear-gradient(160deg,#fddb92,#d1fdff)','linear-gradient(160deg,#232526,#414345)'];
-function applyWp(){const i=+localStorage.kcWp||0;$('#msgs').style.background=WP[i]||'';$('#wpBtn').textContent=t('wallpaper')+' '+(i+1)+'/'+WP.length}
-$('#wpBtn').onclick=()=>{localStorage.kcWp=((+localStorage.kcWp||0)+1)%WP.length;applyWp()};applyWp();
-
-/* ---------- translate / export chat (no database changes) ---------- */
-$('#mmTr').onclick=()=>{const c=mctx;closeMenu();if(!c||!c.m.text)return;
-  window.open('https://translate.google.com/?sl=auto&tl='+(lang==='bn'?'bn':'en')+'&text='+encodeURIComponent(c.m.text)+'&op=translate','_blank','noopener')};
-$('#cmExp').onclick=async()=>{$('#cm').classList.add('hide');const my=cur,g=curG;if(!my&&!g)return;
-  try{const s=await db.ref(msgPath('',my,g)).limitToLast(1000).once('value'),clr=my?clrAt(my):0,L=[];
-    s.forEach(c=>{const m=c.val();if(!m||m.deleted||(m.ts&&m.ts<=clr))return;
-      const who=m.from===me.uid?me.name:((users[m.from]||{}).name||'?'),body=m.poll?'📊 '+m.poll.q+' ['+m.poll.o.join(' | ')+']':(m.kind?'['+(m.kind==='image'?t('photoMsg'):(m.name||'file'))+'] ':'')+(m.text||'');
-      L.push('['+new Date(m.ts||Date.now()).toLocaleString()+'] '+who+': '+body)});
-    if(!L.length)return toast(t('expEmpty'));
-    const nm=g?(groups[g]||{}).name:(users[my]||{}).name,a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='KodoChat-'+(nm||'chat')+'.txt';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){dbErr(e)}};
+const WP=['','#d9f7e8','#cfe8ff','#ffe3ec','#fff3c4','#e8dcff','linear-gradient(160deg,#d4fc79,#96e6a1)','linear-gradient(160deg,#a1c4fd,#c2e9fb)','linear-gradient(160deg,#fbc2eb,#a6c1ee)','linear-gradient(160deg,#f6d365,#fda085)','linear-gradient(160deg,#232526,#414345)','linear-gradient(160deg,#0f2027,#2c5364)'];
+const curWp=()=>{const v=localStorage.kcWp||'';return /^\d$/.test(v)?'':v};
+function applyWp(){const v=curWp();$('#msgs').style.background=v;$('#wpDot').style.background=v||'var(--grad)'}
+function buildWp(){const G=$('#wpG'),v=curWp();G.innerHTML='';
+  WP.forEach(w=>{const c=document.createElement('div');c.className='wc'+(w===v?' on':'');c.style.background=w||'var(--gl)';if(!w)c.textContent='⊘';c.onclick=()=>{localStorage.kcWp=w;applyWp();buildWp()};G.appendChild(c)});
+  const l=document.createElement('label'),i=document.createElement('input');l.className='wc';l.style.background='conic-gradient(red,yellow,lime,aqua,blue,magenta,red)';i.type='color';
+  i.oninput=e=>{localStorage.kcWp=e.target.value;applyWp()};l.appendChild(i);G.appendChild(l)}
+$('#wpBtn').onclick=()=>{buildWp();$('#wps').classList.remove('hide')};
+$('#wps').onclick=e=>{if(e.target.id==='wps')$('#wps').classList.add('hide')};applyWp();
+function paintHs(){$('#hsSw').classList.toggle('on',!!myData.hideSeen);$('#hsSub').textContent=t(myData.hideSeen?'hsOn':'hsOff')}
+/* ---------- typing indicator colour (this device only) ---------- */
+const TYC=['#16c8a0','#1d9bf0','#8b5cf6','#ec4899','#f97316','#ef4444','#eab308','#64748b'];
+const curTyC=()=>localStorage.kcTyC||TYC[0];
+function applyTyC(){const v=curTyC();document.documentElement.style.setProperty('--tyc',v);$('#tycDot').style.background=v}
+function buildTyC(){const G=$('#tcG'),v=curTyC();G.innerHTML='';
+  TYC.forEach(c=>{const d=document.createElement('div');d.className='wc'+(c===v?' on':'');d.style.background=c;d.onclick=()=>{localStorage.kcTyC=c;applyTyC();buildTyC()};G.appendChild(d)});
+  const l=document.createElement('label'),i=document.createElement('input');l.className='wc';l.style.background='conic-gradient(red,yellow,lime,aqua,blue,magenta,red)';i.type='color';
+  i.oninput=e=>{localStorage.kcTyC=e.target.value;applyTyC()};l.appendChild(i);G.appendChild(l)}
+$('#tycBtn').onclick=()=>{buildTyC();$('#tcs').classList.remove('hide')};
+$('#tcs').onclick=e=>{if(e.target.id==='tcs')$('#tcs').classList.add('hide')};applyTyC();
+/* ---------- hidden chats ---------- */
+const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
+$('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
+function showHidden(){const h=ldJ('kcHid_'+me.uid,'{}'),ids=Object.keys(h);$('#lsT').textContent='🙈 '+t('hiddenChats');$('#lsB').innerHTML=ids.length?'':'<div class="empty">'+t('none')+'</div>';
+  ids.forEach(id=>{const g=!!groups[id],nm=g?groups[id].name:(users[id]||{}).name;if(!nm)return;
+    lsRow(nm,t('hiddenSub'),()=>{delete h[id];svJ('kcHid_'+me.uid,h);showHidden();renderList();renderGroups()},()=>{$('#ls').classList.add('hide');$('#settings').classList.add('hide');g?openGroup(id):openChat(id)})});
+  const has=!!localStorage[pinK()],b=document.createElement('button');b.className='sm';b.style.cssText='width:100%;padding:12px;margin-bottom:10px';b.textContent=t(has?'pinRemBtn':'pinSetBtn');b.onclick=has?removePin:setPin;$('#lsB').insertBefore(b,$('#lsB').firstChild);
+  $('#ls').classList.remove('hide')}
+/* PIN lock for hidden chats (stored only on this device) */
+const pinK=()=>'kcPin_'+me.uid;
+async function hp(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kodo'+me.uid+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa(s)}}
+function pinForm(title,cb){$('#lsT').textContent='🔒 '+title;
+  $('#lsB').innerHTML='<input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" style="width:100%;padding:14px;border-radius:14px;border:1px solid var(--gb);background:var(--inp);color:inherit;font-size:22px;text-align:center;letter-spacing:8px"><div id="pinErr" style="color:#e5383b;font-size:13px;text-align:center;min-height:18px;margin:8px 0"></div><button class="sgo" id="pinOk" style="width:100%">OK</button>';
+  $('#ls').classList.remove('hide');setTimeout(()=>$('#pinIn').focus(),50);
+  const go=()=>{const v=$('#pinIn').value;if(!/^\d{4,8}$/.test(v)){$('#pinErr').textContent=t('pinMin');return}cb(v)};$('#pinOk').onclick=go;$('#pinIn').onkeydown=e=>{if(e.key==='Enter')go()}}
+const pinBad=()=>{$('#pinErr').textContent=t('pinWrong');$('#pinIn').value=''};
+function openHidden(){const p=localStorage[pinK()];if(!p)return showHidden();pinForm(t('pinEnter'),async v=>{(await hp(v))===p?showHidden():pinBad()})}
+function setPin(){pinForm(t('pinNew'),async v=>{const a=await hp(v);pinForm(t('pinConfirm'),async w=>{if((await hp(w))===a){localStorage[pinK()]=a;toast(t('pinSet'));showHidden()}else pinBad()})})}
+function removePin(){pinForm(t('pinEnter'),async v=>{if((await hp(v))===localStorage[pinK()]){localStorage.removeItem(pinK());toast(t('pinOff'));showHidden()}else pinBad()})}
+$('#hidBtn').onclick=openHidden;
 
 /* ---------- settings ---------- */
 $('#openSet').onclick=()=>$('#settings').classList.remove('hide');
