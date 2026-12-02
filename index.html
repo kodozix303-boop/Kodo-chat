@@ -242,6 +242,14 @@ body{background:radial-gradient(60vmax 60vmax at 10% 6%,rgba(125,208,192,.6),tra
 .sr .opt{flex-direction:row;padding:7px 15px;border-radius:99px;border:0;background:transparent;font-size:13px;color:var(--tx);box-shadow:none}
 .sr .opt.on{background:var(--gl);box-shadow:var(--glh),0 2px 8px rgba(0,0,0,.14)}
 .sr:has(.seg2)::after{display:none}
+#lockScr{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(235,244,243,.55);-webkit-backdrop-filter:blur(36px) saturate(160%);backdrop-filter:blur(36px) saturate(160%)}
+[data-theme=dark] #lockScr{background:rgba(6,10,12,.62)}
+.lkbox{width:min(340px,100%);text-align:center;padding:30px 24px;border-radius:30px;background:linear-gradient(145deg,var(--gl),var(--gl2));border:1px solid var(--gb);box-shadow:var(--sh),var(--glh);color:var(--tx)}
+.lkic{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;font-size:30px;background:var(--gl);border:1px solid var(--gb);box-shadow:var(--glh)}
+.lkbox h2{margin:0 0 4px}.lkbox p{margin:0 0 16px;color:var(--mu);font-size:13.5px}
+#lkIn{width:100%;padding:14px;border-radius:16px;border:1px solid var(--gb);background:var(--inp);color:inherit;font-size:24px;text-align:center;letter-spacing:10px}
+#lkErr{color:#e5383b;font-size:13px;min-height:20px;margin:8px 0}
+#lockScr .sgo{width:100%}.lkf{margin-top:12px;border:0;background:none;color:var(--mu);font-size:13px;cursor:pointer;text-decoration:underline}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -351,6 +359,7 @@ OneSignalDeferred.push(async function(OneSignal){
     </div>
     <div class="sec" data-i="secPriv"></div>
     <div class="lst">
+      <button class="sr" id="lockBtn"><span class="ti">🔐</span><span><b data-i="appLock"></b><small id="lockSub"></small></span><span class="sw" id="lockSw"></span></button>
       <button class="sr" id="hidBtn"><span class="ti">🙈</span><span><b data-i="hiddenChats"></b><small data-i="hiddenSub"></small></span></button>
       <button class="sr" id="hsBtn"><span class="ti">👁</span><span><b data-i="lastSeenT"></b><small id="hsSub"></small></span><span class="sw" id="hsSw"></span></button>
     </div>
@@ -381,6 +390,8 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="ls" class="sheet hide"><div class="box" style="padding:14px;max-height:75vh;overflow:auto"><h3 id="lsT" style="margin-bottom:8px"></h3><div id="lsB"></div></div></div>
 <div id="wps" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 data-i="wallpaper" style="margin-bottom:14px"></h3><div class="wpg" id="wpG"></div></div></div>
 <div id="tcs" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 data-i="tycT" style="margin-bottom:14px"></h3><div class="wpg" id="tcG"></div></div></div>
+<div id="lockScr" class="hide"><div class="lkbox"><div class="lkic">🔐</div><h2 data-i="appLock"></h2><p data-i="lockHint"></p><input id="lkIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><div id="lkErr"></div><button class="sgo" id="lkOk" data-i="unlock"></button><button class="lkf" id="lkForgot" data-i="lockForgot"></button></div></div>
+<script>try{if(localStorage.kcAppPin)document.getElementById('lockScr').classList.remove('hide')}catch(e){}</script>
 <div id="incoming" class="hide"><div class="box"><div class="av" id="iav"></div><h2 id="iname"></h2><p class="s" id="itype"></p>
   <div class="cb"><button class="rej" id="rejBtn">✖</button><button class="acc" id="accBtn">✔</button></div></div></div>
 
@@ -393,11 +404,13 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="lb" class="hide"><img id="lbi" alt=""></div>
 <div id="net" class="hide" data-i="reconnecting"></div>
 
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.onesignal.com">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){
   setTimeout(function(){var s=document.getElementById('splash');if(s){s.style.opacity=0;setTimeout(function(){s.remove()},400)}},3500);
@@ -467,6 +480,8 @@ Object.assign(T.bn,{loginReg:'স্বাগতম',authSub:'আপনার Go
 Object.assign(T.en,{loginReg:'Welcome',authSub:'Sign in securely with your Google account',google:'Continue with Google',secAcc:'ACCOUNTS',addAcc:'Add account',youAcc:'Current'});
 Object.assign(T.bn,{light:'Light',dark:'Dark',thmT:'থিম'});
 Object.assign(T.en,{light:'Light',dark:'Dark',thmT:'Theme'});
+Object.assign(T.bn,{appLock:'অ্যাপ লক',lockHint:'চালিয়ে যেতে পিন দিন',unlock:'আনলক',lockForgot:'পিন ভুলে গেছেন?',lockForgotQ:'পিন ভুলে গেলে লগআউট করে আবার Google দিয়ে ঢুকতে হবে এবং পিন মুছে যাবে। চালিয়ে যাবেন?',lockOn:'চালু আছে',lockOff:'বন্ধ আছে',lockChange:'🔑 পিন বদলান',lockRemove:'অ্যাপ লক বন্ধ করুন',lockSet:'অ্যাপ লক চালু হয়েছে',lockOffT:'অ্যাপ লক বন্ধ হয়েছে',lockWait:'অনেকবার ভুল হয়েছে, ৩০ সেকেন্ড পরে চেষ্টা করুন',pinEnter2:'বর্তমান পিন দিন'});
+Object.assign(T.en,{appLock:'App lock',lockHint:'Enter your PIN to continue',unlock:'Unlock',lockForgot:'Forgot PIN?',lockForgotQ:'If you forgot the PIN you must log out and sign in with Google again; the PIN will be removed. Continue?',lockOn:'On',lockOff:'Off',lockChange:'🔑 Change PIN',lockRemove:'Turn off app lock',lockSet:'App lock enabled',lockOffT:'App lock disabled',lockWait:'Too many attempts, try again in 30 seconds',pinEnter2:'Enter current PIN'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -482,8 +497,9 @@ $('#themeSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){theme=b.da
 $('#langSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){lang=b.dataset.v;localStorage.kcLang=lang;applyUI()}};
 
 /* ---------- splash ---------- */
-const splashStart=Date.now();
-function hideSplash(){const w=Math.max(0,1000-(Date.now()-splashStart));setTimeout(()=>{const s=$('#splash');s.style.opacity=0;setTimeout(()=>s.remove(),400)},w)}
+const splashStart=Date.now();let fastBoot=false;try{fastBoot=!!JSON.parse(localStorage.kcBoot||'null')}catch(e){}
+if(fastBoot){$('#auth').classList.add('hide');$('#app').classList.remove('hide');const _s=$('#splash');if(_s)_s.remove()}
+function hideSplash(){const w=fastBoot?0:Math.max(0,500-(Date.now()-splashStart));setTimeout(()=>{const s=$('#splash');if(!s)return;s.style.opacity=0;setTimeout(()=>s.remove(),400)},w)}
 
 /* ---------- auth: SMS OTP + Google (no password) ---------- */
 let confirmation=null,verifier=null,pendingUser=null;
@@ -536,6 +552,16 @@ auth.onAuthStateChanged(async u=>{
 });
 async function authChange(u){
   if(u){
+    const bt=ldJ('kcBoot','null');
+    if(bt&&bt.uid===u.uid){ /* returning user: open the app right away, refresh profile in background */
+      me={uid:u.uid,name:bt.name||u.displayName||'User',photo:bt.photo||''};
+      $('#auth').classList.add('hide');$('#app').classList.remove('hide');
+      $('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();
+      startPresence();startData();try{startPeer()}catch(e){console.error(e)}
+      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});
+      handlePending();
+      db.ref('users/'+u.uid).get().then(s=>{if(s.exists()&&me&&me.uid===u.uid){me.name=s.val().name||me.name;me.photo=s.val().photo||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:me.photo.length<20000?me.photo:''})}}).catch(()=>{});
+      return}
     me={uid:u.uid,name:u.displayName||'User'};
     let snap;try{snap=await db.ref('users/'+u.uid).get()}catch(e){console.error(e);snap={exists:()=>false,val:()=>null}}
     if(!snap.exists()&&!u.displayName&&regName){await u.updateProfile({displayName:regName});me.name=regName}
@@ -544,14 +570,14 @@ async function authChange(u){
       await db.ref('users/'+u.uid).set({name:me.name,online:true,lastSeen:firebase.database.ServerValue.TIMESTAMP});
     }else me.name=snap.val().name||me.name;
     const lk=[];if(u.phoneNumber)lk.push('p_'+u.phoneNumber.replace('+',''));if(u.email)lk.push('e_'+u.email.toLowerCase().replace(/\./g,','));
-    await Promise.all(lk.map(k=>db.ref('lookup/'+k).set(u.uid))).catch(e=>console.error(e));
+    Promise.all(lk.map(k=>db.ref('lookup/'+k).set(u.uid))).catch(e=>console.error(e));
     $('#auth').classList.add('hide');$('#app').classList.remove('hide');
-    me.photo=(snap.val()&&snap.val().photo)||'';$('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();saveAcct(u);
+    me.photo=(snap.val()&&snap.val().photo)||'';$('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:(me.photo||'').length<20000?me.photo:''});
     startPresence();startData();try{startPeer()}catch(e){console.error(e)}
     OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});
     handlePending();
   }else{
-    me=null;$('#app').classList.add('hide');$('#net').classList.add('hide');$('#auth').classList.remove('hide');step('stPhone');
+    me=null;try{localStorage.removeItem('kcBoot')}catch(e){}$('#app').classList.add('hide');$('#net').classList.add('hide');$('#auth').classList.remove('hide');step('stPhone');
   }
 }
 $('#logout').onclick=async()=>{
@@ -1034,14 +1060,12 @@ async function sendOfficial(v){
   try{await db.ref().update(up);pushSend({included_segments:['Total Subscriptions']},OFF_NAME,v)}catch(e){$('#mi').value=v;dbErr(e)}}
 
 /* ---------- OneSignal push sender (REST) ---------- */
-/* WARNING: this key is public to anyone who opens the site. Prefer moving pushSend() to a server/Cloud Function. */
-const OS_APP_ID='4cfff554-3db2-411f-a232-d4caa1ef3164';
-const OS_REST_KEY='os_v2_app_jt77kvb5wjar7irs2tfkd3zrmrejkxbqzk7eo74k3bl3jse34cvosmpyeaamsj6uopdewm2dnuqfpi7lyvpnxwslkpf52un2dw7kdoq';
-const OS_URL='https://api.onesignal.com/notifications?c=push';
-function pushSend(target,title,text){
-  try{fetch(OS_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Key '+OS_REST_KEY},
-    body:JSON.stringify(Object.assign({app_id:OS_APP_ID,target_channel:'push',headings:{en:String(title||'KodoChat')},contents:{en:String(text||'').slice(0,200)||'...'}},target))})
-    .then(r=>{if(!r.ok)r.text().then(x=>console.error('push',r.status,x))}).catch(e=>console.error('push',e))}catch(e){console.error('push',e)}}
+/* Push goes through your own relay (see push-worker.js). The OneSignal REST key must never be placed in this file. */
+const PUSH_RELAY='https://kodochat-push.kodozix303.workers.dev/';  /* paste your Cloudflare Worker URL here, e.g. https://kodochat-push.YOURNAME.workers.dev */
+async function pushSend(target,title,text){
+  if(!PUSH_RELAY||!auth.currentUser)return;
+  try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:target,title:String(title||'KodoChat'),text:String(text||'').slice(0,200)||'...'})});
+    if(!r.ok)console.error('push',r.status,await r.text())}catch(e){console.error('push',e)}}
 function pushTo(uids,title,text){uids=[].concat(uids).filter(u=>u&&!(users[u]&&users[u].muted&&users[u].muted[me.uid]));if(uids.length)pushSend({include_aliases:{external_id:uids}},title,text)}
 
 /* ---------- typing / reply / drafts / pin / mute / block / report ---------- */
@@ -1150,6 +1174,28 @@ function renderAccts(){const L=$('#accL');if(!L||!me)return;const a=ldJ('kcAccts
     b.innerHTML='<span class="ti">'+esc((x.name||'?').trim().charAt(0).toUpperCase())+'</span><span><b>'+esc(x.name||'')+'</b><small>'+esc(x.email)+'</small></span>'+(cu?'<span class="cur">'+esc(t('youAcc'))+'</span>':'<span class="xb">✕</span>');
     if(!cu){b.onclick=()=>switchTo(x);b.querySelector('.xb').onclick=e=>{e.stopPropagation();svJ('kcAccts',ldJ('kcAccts','[]').filter(y=>y.uid!==x.uid));renderAccts()}}L.appendChild(b)});
   const ad=document.createElement('button');ad.className='sr';ad.innerHTML='<span class="ti">＋</span><span><b>'+esc(t('addAcc'))+'</b></span>';ad.onclick=()=>switchTo(null);L.appendChild(ad)}
+/* ---------- app lock (PIN kept only on this device) ---------- */
+const lockOn=()=>!!localStorage.kcAppPin;
+async function hpa(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kodo-app'+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa(s)}}
+function paintLock(){$('#lockSw').classList.toggle('on',lockOn());$('#lockSub').textContent=t(lockOn()?'lockOn':'lockOff')}
+function setAppPin(){pinForm(t('pinNew'),async v=>{const a=await hpa(v);pinForm(t('pinConfirm'),async w=>{if((await hpa(w))===a){localStorage.kcAppPin=a;toast(t('lockSet'));paintLock();$('#ls').classList.add('hide')}else pinBad()})})}
+function removeAppPin(){pinForm(t('pinEnter2'),async v=>{if((await hpa(v))===localStorage.kcAppPin){localStorage.removeItem('kcAppPin');toast(t('lockOffT'));paintLock();$('#ls').classList.add('hide')}else pinBad()})}
+function lockMenu(){if(!lockOn())return setAppPin();
+  $('#lsT').textContent='🔐 '+t('appLock');$('#lsB').innerHTML='';
+  [[t('lockChange'),setAppPin,''],[t('lockRemove'),removeAppPin,'rd']].forEach(x=>{const b=document.createElement('button');b.className='sm '+x[2];b.style.cssText='width:100%;padding:12px;margin-bottom:8px';b.textContent=x[0];b.onclick=x[1];$('#lsB').appendChild(b)});
+  $('#ls').classList.remove('hide')}
+let lockAt=0,lkTries=0,lkUntil=0;
+function showLock(){if(!lockOn())return;$('#lockScr').classList.remove('hide');$('#lkIn').value='';$('#lkErr').textContent='';setTimeout(()=>$('#lkIn').focus(),80)}
+async function tryUnlock(){
+  if(Date.now()<lkUntil){$('#lkErr').textContent=t('lockWait');return}
+  const v=$('#lkIn').value;if(!v)return;
+  if((await hpa(v))===localStorage.kcAppPin){lkTries=0;$('#lockScr').classList.add('hide');$('#lkIn').value=''}
+  else{lkTries++;$('#lkIn').value='';$('#lkErr').textContent=t('pinWrong');if(lkTries>=5){lkUntil=Date.now()+30000;lkTries=0;$('#lkErr').textContent=t('lockWait')}}}
+$('#lkOk').onclick=tryUnlock;$('#lkIn').onkeydown=e=>{if(e.key==='Enter')tryUnlock()};
+$('#lkForgot').onclick=async()=>{if(!confirm(t('lockForgotQ')))return;localStorage.removeItem('kcAppPin');$('#lockScr').classList.add('hide');paintLock();try{await $('#logout').onclick()}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockAt=Date.now();else if(lockOn()&&lockAt&&Date.now()-lockAt>30000)showLock()});
+$('#lockBtn').onclick=lockMenu;paintLock();if(lockOn())showLock();
+
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
@@ -1179,7 +1225,7 @@ $('#closeSet').onclick=()=>$('#settings').classList.add('hide');
 const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 let connT=null,gotStream=false;
 let call=null,incoming=null,localStream=null,timer=null,ring=null,actx=null;
-function startPeer(){
+function startPeer(){if(typeof Peer==='undefined'){setTimeout(startPeer,400);return}
   if(peer)peer.destroy();
   peer=new Peer(me.uid,{config:{iceServers:ICE},debug:1});
   peer.on('call',c=>{
