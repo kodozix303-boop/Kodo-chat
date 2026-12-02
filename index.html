@@ -1222,6 +1222,10 @@ $('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
 $('#ntestBtn').onclick=()=>OneSignalDeferred.push(async function(OS){
   const L=[],add=(k,v)=>L.push(k+': '+v);
   try{add('permission',nState());add('optedIn',String(OS.User.PushSubscription.optedIn));add('subscription',(OS.User.PushSubscription.id||'none').slice(0,8));add('externalId',OS.User.externalId?'set':'none')}catch(e){add('sdk','error '+e.message)}
+  try{add('token',OS.User.PushSubscription.token?'present':'MISSING')}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();add('workers',rs.length?rs.map(r=>((r.active||r.waiting||r.installing||{}).scriptURL||'?').split('/').pop()+' @'+r.scope.replace(location.origin,'')).join(' | '):'NONE');
+    const rg=rs.find(r=>/Kodo-chat/.test(r.scope));if(rg){const sb=await rg.pushManager.getSubscription();add('browserPush',sb?'yes':'NO')}}catch(e){add('workers','error '+e.message)}
+  add('online',String(navigator.onLine));
   add('relay',PUSH_RELAY?'set':'EMPTY');
   try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('worker',r.status+' '+(await r.text()).slice(0,220))}catch(e){add('worker','FAILED '+e.message)}
   alert(L.join('\n'))});
