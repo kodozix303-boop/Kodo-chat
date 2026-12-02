@@ -562,7 +562,7 @@ async function authChange(u){
       $('#auth').classList.add('hide');$('#app').classList.remove('hide');
       $('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();
       startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();paintNotif();
+      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();ensureOptIn();
       handlePending();
       db.ref('users/'+u.uid).get().then(s=>{if(s.exists()&&me&&me.uid===u.uid){me.name=s.val().name||me.name;me.photo=s.val().photo||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:me.photo.length<20000?me.photo:''})}}).catch(()=>{});
       return}
@@ -578,7 +578,7 @@ async function authChange(u){
     $('#auth').classList.add('hide');$('#app').classList.remove('hide');
     me.photo=(snap.val()&&snap.val().photo)||'';$('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:(me.photo||'').length<20000?me.photo:''});
     startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-    OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();paintNotif();
+    OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();ensureOptIn();
     handlePending();
   }else{
     me=null;try{localStorage.removeItem('kcBoot')}catch(e){}$('#app').classList.add('hide');$('#net').classList.add('hide');$('#auth').classList.remove('hide');step('stPhone');
@@ -1203,12 +1203,12 @@ $('#lockBtn').onclick=lockMenu;paintLock();if(lockOn())showLock();
 /* ---------- notification permission (settings button + first-login prompt) ---------- */
 const nState=()=>('Notification' in window)?Notification.permission:'unsupported';
 function paintNotif(){const s=nState();
-  OneSignalDeferred.push(function(OS){let on=false;try{on=s==='granted'&&OS.User.PushSubscription.optedIn!==false}catch(e){on=s==='granted'}
+  OneSignalDeferred.push(function(OS){let on=false;try{on=s==='granted'&&OS.User.PushSubscription.optedIn===true}catch(e){on=false}
     $('#notifSw').classList.toggle('on',on);$('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')})}
 $('#notifBtn').onclick=()=>{const s=nState();if(s==='unsupported')return toast(t('notifUnsup'));if(s==='denied'){alert(t('notifHow'));return}
   OneSignalDeferred.push(async function(OS){try{
-    if(s==='granted'&&OS.User.PushSubscription.optedIn)await OS.User.PushSubscription.optOut();
-    else{await OS.Notifications.requestPermission();if(Notification.permission==='granted'){await OS.User.PushSubscription.optIn();toast(t('notifDone'))}}
+    if(s==='granted'&&OS.User.PushSubscription.optedIn){localStorage.kcNotifOff='1';await OS.User.PushSubscription.optOut()}
+    else{await OS.Notifications.requestPermission();if(Notification.permission==='granted'){localStorage.removeItem('kcNotifOff');await OS.User.PushSubscription.optIn();toast(t('notifDone'))}}
   }catch(e){console.error(e)}paintNotif()})};
 function askNotif(){if(localStorage.kcNotifAsk||nState()!=='default')return;
   setTimeout(()=>{if(nState()!=='default')return;localStorage.kcNotifAsk='1';$('#npr').classList.remove('hide')},1500)}
@@ -1216,6 +1216,10 @@ $('#nprOk').onclick=()=>{$('#npr').classList.add('hide');$('#notifBtn').onclick(
 $('#nprNo').onclick=()=>$('#npr').classList.add('hide');
 $('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
 
+function ensureOptIn(){OneSignalDeferred.push(async function(OS){try{
+  if(nState()==='granted'&&!localStorage.kcNotifOff&&OS.User.PushSubscription.optedIn!==true)await OS.User.PushSubscription.optIn();
+  if(!ensureOptIn.b){ensureOptIn.b=1;OS.User.PushSubscription.addEventListener('change',paintNotif)}
+}catch(e){console.error('optIn',e)}paintNotif()})}
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
