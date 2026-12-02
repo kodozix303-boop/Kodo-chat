@@ -353,6 +353,7 @@ OneSignalDeferred.push(async function(OneSignal){
     <div class="sec" data-i="secPers"></div>
     <div class="lst">
       <button class="sr" id="notifBtn"><span class="ti">🔔</span><span><b data-i="notifT"></b><small id="notifSub"></small></span><span class="sw" id="notifSw"></span></button>
+      <button class="sr" id="ntestBtn"><span class="ti">🧪</span><span><b data-i="ntestT"></b><small data-i="ntestSub"></small></span></button>
       <button class="sr" id="wpBtn"><span class="ti">🎨</span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
       <button class="sr" id="starBtn"><span class="ti">⭐</span><span><b data-i="starList"></b></span></button>
       <button class="sr" id="savedBtn"><span class="ti">📝</span><span><b data-i="savedMsg"></b></span></button>
@@ -486,6 +487,8 @@ Object.assign(T.bn,{appLock:'অ্যাপ লক',lockHint:'চালিয�
 Object.assign(T.en,{appLock:'App lock',lockHint:'Enter your PIN to continue',unlock:'Unlock',lockForgot:'Forgot PIN?',lockForgotQ:'If you forgot the PIN you must log out and sign in with Google again; the PIN will be removed. Continue?',lockOn:'On',lockOff:'Off',lockChange:'🔑 Change PIN',lockRemove:'Turn off app lock',lockSet:'App lock enabled',lockOffT:'App lock disabled',lockWait:'Too many attempts, try again in 30 seconds',pinEnter2:'Enter current PIN'});
 Object.assign(T.bn,{notifT:'নোটিফিকেশন',notifOn:'চালু আছে',notifOff:'বন্ধ আছে, চালু করতে ট্যাপ করুন',notifBlocked:'ব্রাউজারে ব্লক করা আছে, ট্যাপ করে দেখুন কীভাবে খুলবেন',notifUnsup:'এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই (iPhone হলে সাইটটি হোম স্ক্রিনে যোগ করে খুলুন)',notifHow:'নোটিফিকেশন ব্লক করা আছে।\n\nChrome-এ ঠিকানা বারের বাঁ পাশের আইকন → Permissions → Notifications → Allow করুন, তারপর পেজ রিফ্রেশ করুন।',notifDone:'নোটিফিকেশন চালু হয়েছে',notifAskT:'নোটিফিকেশন চালু করবেন?',notifAskP:'নতুন মেসেজ ও কল যেন মিস না হয়, অ্যাপ বন্ধ থাকলেও জানিয়ে দেব।',notifAllow:'অনুমতি দিন',notifLater:'পরে'});
 Object.assign(T.en,{notifT:'Notifications',notifOn:'On',notifOff:'Off, tap to enable',notifBlocked:'Blocked in browser, tap to see how to unblock',notifUnsup:'Notifications are not supported here (on iPhone, add the site to the Home Screen first)',notifHow:'Notifications are blocked.\n\nIn Chrome: tap the icon left of the address bar → Permissions → Notifications → Allow, then refresh the page.',notifDone:'Notifications enabled',notifAskT:'Turn on notifications?',notifAskP:'So you never miss a message or call, even when the app is closed.',notifAllow:'Allow',notifLater:'Later'});
+Object.assign(T.bn,{ntestT:'নোটিফিকেশন পরীক্ষা',ntestSub:'নিজের ফোনে টেস্ট পুশ পাঠিয়ে অবস্থা দেখুন'});
+Object.assign(T.en,{ntestT:'Notification test',ntestSub:'Send yourself a test push and see the status'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -1216,6 +1219,12 @@ $('#nprOk').onclick=()=>{$('#npr').classList.add('hide');$('#notifBtn').onclick(
 $('#nprNo').onclick=()=>$('#npr').classList.add('hide');
 $('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
 
+$('#ntestBtn').onclick=()=>OneSignalDeferred.push(async function(OS){
+  const L=[],add=(k,v)=>L.push(k+': '+v);
+  try{add('permission',nState());add('optedIn',String(OS.User.PushSubscription.optedIn));add('subscription',(OS.User.PushSubscription.id||'none').slice(0,8));add('externalId',OS.User.externalId?'set':'none')}catch(e){add('sdk','error '+e.message)}
+  add('relay',PUSH_RELAY?'set':'EMPTY');
+  try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('worker',r.status+' '+(await r.text()).slice(0,220))}catch(e){add('worker','FAILED '+e.message)}
+  alert(L.join('\n'))});
 function ensureOptIn(){OneSignalDeferred.push(async function(OS){try{
   if(nState()==='granted'&&!localStorage.kcNotifOff&&OS.User.PushSubscription.optedIn!==true)await OS.User.PushSubscription.optIn();
   if(!ensureOptIn.b){ensureOptIn.b=1;OS.User.PushSubscription.addEventListener('change',paintNotif)}
