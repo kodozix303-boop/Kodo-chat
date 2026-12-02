@@ -352,6 +352,7 @@ OneSignalDeferred.push(async function(OneSignal){
     <div class="lst" id="accL"></div>
     <div class="sec" data-i="secPers"></div>
     <div class="lst">
+      <button class="sr" id="notifBtn"><span class="ti">🔔</span><span><b data-i="notifT"></b><small id="notifSub"></small></span><span class="sw" id="notifSw"></span></button>
       <button class="sr" id="wpBtn"><span class="ti">🎨</span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
       <button class="sr" id="starBtn"><span class="ti">⭐</span><span><b data-i="starList"></b></span></button>
       <button class="sr" id="savedBtn"><span class="ti">📝</span><span><b data-i="savedMsg"></b></span></button>
@@ -392,6 +393,7 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="tcs" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 data-i="tycT" style="margin-bottom:14px"></h3><div class="wpg" id="tcG"></div></div></div>
 <div id="lockScr" class="hide"><div class="lkbox"><div class="lkic">🔐</div><h2 data-i="appLock"></h2><p data-i="lockHint"></p><input id="lkIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><div id="lkErr"></div><button class="sgo" id="lkOk" data-i="unlock"></button><button class="lkf" id="lkForgot" data-i="lockForgot"></button></div></div>
 <script>try{if(localStorage.kcAppPin)document.getElementById('lockScr').classList.remove('hide')}catch(e){}</script>
+<div id="npr" class="sheet hide"><div class="box" style="padding:24px 20px;text-align:center"><div class="lkic">🔔</div><h3 data-i="notifAskT"></h3><p data-i="notifAskP" style="color:var(--mu);margin:6px 0 16px"></p><button class="sgo" id="nprOk" style="width:100%" data-i="notifAllow"></button><button class="lkf" id="nprNo" data-i="notifLater"></button></div></div>
 <div id="incoming" class="hide"><div class="box"><div class="av" id="iav"></div><h2 id="iname"></h2><p class="s" id="itype"></p>
   <div class="cb"><button class="rej" id="rejBtn">✖</button><button class="acc" id="accBtn">✔</button></div></div></div>
 
@@ -482,6 +484,8 @@ Object.assign(T.bn,{light:'Light',dark:'Dark',thmT:'থিম'});
 Object.assign(T.en,{light:'Light',dark:'Dark',thmT:'Theme'});
 Object.assign(T.bn,{appLock:'অ্যাপ লক',lockHint:'চালিয়ে যেতে পিন দিন',unlock:'আনলক',lockForgot:'পিন ভুলে গেছেন?',lockForgotQ:'পিন ভুলে গেলে লগআউট করে আবার Google দিয়ে ঢুকতে হবে এবং পিন মুছে যাবে। চালিয়ে যাবেন?',lockOn:'চালু আছে',lockOff:'বন্ধ আছে',lockChange:'🔑 পিন বদলান',lockRemove:'অ্যাপ লক বন্ধ করুন',lockSet:'অ্যাপ লক চালু হয়েছে',lockOffT:'অ্যাপ লক বন্ধ হয়েছে',lockWait:'অনেকবার ভুল হয়েছে, ৩০ সেকেন্ড পরে চেষ্টা করুন',pinEnter2:'বর্তমান পিন দিন'});
 Object.assign(T.en,{appLock:'App lock',lockHint:'Enter your PIN to continue',unlock:'Unlock',lockForgot:'Forgot PIN?',lockForgotQ:'If you forgot the PIN you must log out and sign in with Google again; the PIN will be removed. Continue?',lockOn:'On',lockOff:'Off',lockChange:'🔑 Change PIN',lockRemove:'Turn off app lock',lockSet:'App lock enabled',lockOffT:'App lock disabled',lockWait:'Too many attempts, try again in 30 seconds',pinEnter2:'Enter current PIN'});
+Object.assign(T.bn,{notifT:'নোটিফিকেশন',notifOn:'চালু আছে',notifOff:'বন্ধ আছে, চালু করতে ট্যাপ করুন',notifBlocked:'ব্রাউজারে ব্লক করা আছে, ট্যাপ করে দেখুন কীভাবে খুলবেন',notifUnsup:'এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই (iPhone হলে সাইটটি হোম স্ক্রিনে যোগ করে খুলুন)',notifHow:'নোটিফিকেশন ব্লক করা আছে।\n\nChrome-এ ঠিকানা বারের বাঁ পাশের আইকন → Permissions → Notifications → Allow করুন, তারপর পেজ রিফ্রেশ করুন।',notifDone:'নোটিফিকেশন চালু হয়েছে',notifAskT:'নোটিফিকেশন চালু করবেন?',notifAskP:'নতুন মেসেজ ও কল যেন মিস না হয়, অ্যাপ বন্ধ থাকলেও জানিয়ে দেব।',notifAllow:'অনুমতি দিন',notifLater:'পরে'});
+Object.assign(T.en,{notifT:'Notifications',notifOn:'On',notifOff:'Off, tap to enable',notifBlocked:'Blocked in browser, tap to see how to unblock',notifUnsup:'Notifications are not supported here (on iPhone, add the site to the Home Screen first)',notifHow:'Notifications are blocked.\n\nIn Chrome: tap the icon left of the address bar → Permissions → Notifications → Allow, then refresh the page.',notifDone:'Notifications enabled',notifAskT:'Turn on notifications?',notifAskP:'So you never miss a message or call, even when the app is closed.',notifAllow:'Allow',notifLater:'Later'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -558,7 +562,7 @@ async function authChange(u){
       $('#auth').classList.add('hide');$('#app').classList.remove('hide');
       $('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();
       startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});
+      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();paintNotif();
       handlePending();
       db.ref('users/'+u.uid).get().then(s=>{if(s.exists()&&me&&me.uid===u.uid){me.name=s.val().name||me.name;me.photo=s.val().photo||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:me.photo.length<20000?me.photo:''})}}).catch(()=>{});
       return}
@@ -574,7 +578,7 @@ async function authChange(u){
     $('#auth').classList.add('hide');$('#app').classList.remove('hide');
     me.photo=(snap.val()&&snap.val().photo)||'';$('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:(me.photo||'').length<20000?me.photo:''});
     startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-    OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});
+    OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();paintNotif();
     handlePending();
   }else{
     me=null;try{localStorage.removeItem('kcBoot')}catch(e){}$('#app').classList.add('hide');$('#net').classList.add('hide');$('#auth').classList.remove('hide');step('stPhone');
@@ -1195,6 +1199,22 @@ $('#lkOk').onclick=tryUnlock;$('#lkIn').onkeydown=e=>{if(e.key==='Enter')tryUnlo
 $('#lkForgot').onclick=async()=>{if(!confirm(t('lockForgotQ')))return;localStorage.removeItem('kcAppPin');$('#lockScr').classList.add('hide');paintLock();try{await $('#logout').onclick()}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockAt=Date.now();else if(lockOn()&&lockAt&&Date.now()-lockAt>30000)showLock()});
 $('#lockBtn').onclick=lockMenu;paintLock();if(lockOn())showLock();
+
+/* ---------- notification permission (settings button + first-login prompt) ---------- */
+const nState=()=>('Notification' in window)?Notification.permission:'unsupported';
+function paintNotif(){const s=nState();
+  OneSignalDeferred.push(function(OS){let on=false;try{on=s==='granted'&&OS.User.PushSubscription.optedIn!==false}catch(e){on=s==='granted'}
+    $('#notifSw').classList.toggle('on',on);$('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')})}
+$('#notifBtn').onclick=()=>{const s=nState();if(s==='unsupported')return toast(t('notifUnsup'));if(s==='denied'){alert(t('notifHow'));return}
+  OneSignalDeferred.push(async function(OS){try{
+    if(s==='granted'&&OS.User.PushSubscription.optedIn)await OS.User.PushSubscription.optOut();
+    else{await OS.Notifications.requestPermission();if(Notification.permission==='granted'){await OS.User.PushSubscription.optIn();toast(t('notifDone'))}}
+  }catch(e){console.error(e)}paintNotif()})};
+function askNotif(){if(localStorage.kcNotifAsk||nState()!=='default')return;
+  setTimeout(()=>{if(nState()!=='default')return;localStorage.kcNotifAsk='1';$('#npr').classList.remove('hide')},1500)}
+$('#nprOk').onclick=()=>{$('#npr').classList.add('hide');$('#notifBtn').onclick()};
+$('#nprNo').onclick=()=>$('#npr').classList.add('hide');
+$('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
 
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
