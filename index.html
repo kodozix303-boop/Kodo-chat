@@ -1227,6 +1227,13 @@ $('#ntestBtn').onclick=()=>OneSignalDeferred.push(async function(OS){
     const rg=rs.find(r=>/Kodo-chat/.test(r.scope));if(rg){const sb=await rg.pushManager.getSubscription();add('browserPush',sb?'yes':'NO')}}catch(e){add('workers','error '+e.message)}
   try{for(const u of ['/Kodo-chat/OneSignalSDKWorker.js','/Kodo-chat/Kodo-chat/OneSignalSDKWorker.js']){const r=await fetch(u,{cache:'no-store'});add('file '+u.replace('/Kodo-chat/','~/').slice(0,34),r.status)}}catch(e){add('file','error '+e.message)}
   try{const rg=await navigator.serviceWorker.register('/Kodo-chat/OneSignalSDKWorker.js',{scope:'/Kodo-chat/'});add('manualRegister','OK '+rg.scope.replace(location.origin,''))}catch(e){add('manualRegister',e.name+': '+e.message)}
+  try{const rg=(await navigator.serviceWorker.getRegistrations()).find(r=>/Kodo-chat/.test(r.scope));
+    if(!rg)add('directSubscribe','no worker');
+    else if(!rg.active)add('directSubscribe','worker not active yet: '+((rg.installing||rg.waiting||{}).state||'?'));
+    else if(await rg.pushManager.getSubscription())add('directSubscribe','already subscribed');
+    else{const k='BJaHjVf70YDq4FXoepDFuZBiwpqKGhDy92cT7002X7ES6Sd1JaexkgvQuhdAr_buHRdnkkE9CtOGUgVZItiHgIo',b=atob(k.replace(/-/g,'+').replace(/_/g,'/')),u8=Uint8Array.from(b,c=>c.charCodeAt(0));
+      const s=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8});add('directSubscribe','OK '+new URL(s.endpoint).host);await s.unsubscribe()}
+  }catch(e){add('directSubscribe',e.name+': '+e.message)}
   add('online',String(navigator.onLine));
   add('relay',PUSH_RELAY?'set':'EMPTY');
   try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('worker',r.status+' '+(await r.text()).slice(0,220))}catch(e){add('worker','FAILED '+e.message)}
