@@ -251,17 +251,6 @@ body{background:radial-gradient(60vmax 60vmax at 10% 6%,rgba(125,208,192,.6),tra
 #lkErr{color:#e5383b;font-size:13px;min-height:20px;margin:8px 0}
 #lockScr .sgo{width:100%}.lkf{margin-top:12px;border:0;background:none;color:var(--mu);font-size:13px;cursor:pointer;text-decoration:underline}
 </style>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-window.OneSignalDeferred=window.OneSignalDeferred||[];
-OneSignalDeferred.push(async function(OneSignal){
-  await OneSignal.init({
-    appId:"4cfff554-3db2-411f-a232-d4caa1ef3164",
-    serviceWorkerParam:{scope:'/Kodo-chat/'},
-    serviceWorkerPath:'OneSignalSDKWorker.js'
-  });
-});
-</script>
 </head>
 <body>
 <div class="orbs"><i></i><i></i><i></i></div>
@@ -408,7 +397,6 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="net" class="hide" data-i="reconnecting"></div>
 
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.onesignal.com">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -565,7 +553,7 @@ async function authChange(u){
       $('#auth').classList.add('hide');$('#app').classList.remove('hide');
       $('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();
       startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-      OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();ensureOptIn();
+      askNotif();ensureOptIn();
       handlePending();
       db.ref('users/'+u.uid).get().then(s=>{if(s.exists()&&me&&me.uid===u.uid){me.name=s.val().name||me.name;me.photo=s.val().photo||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:me.photo.length<20000?me.photo:''})}}).catch(()=>{});
       return}
@@ -581,7 +569,7 @@ async function authChange(u){
     $('#auth').classList.add('hide');$('#app').classList.remove('hide');
     me.photo=(snap.val()&&snap.val().photo)||'';$('#nameIn').value=me.name;$('#sid').textContent=u.phoneNumber||u.email||'';paintMe();saveAcct(u);svJ('kcBoot',{uid:u.uid,name:me.name,photo:(me.photo||'').length<20000?me.photo:''});
     startPresence();startData();try{startPeer()}catch(e){console.error(e)}
-    OneSignalDeferred.push(function(OS){try{OS.login(u.uid)}catch(e){console.error('onesignal',e)}});askNotif();ensureOptIn();
+    askNotif();ensureOptIn();
     handlePending();
   }else{
     me=null;try{localStorage.removeItem('kcBoot')}catch(e){}$('#app').classList.add('hide');$('#net').classList.add('hide');$('#auth').classList.remove('hide');step('stPhone');
@@ -592,7 +580,7 @@ $('#logout').onclick=async()=>{
   Object.values(watched).forEach(x=>x.off());watched={};Object.keys(gwatch).forEach(g=>gwatch[g].forEach(x=>x.off()));gwatch={};groups={};gphoto={};gunread={};clogs=[];db.ref('userGroups/'+me.uid).off();db.ref('gunread/'+me.uid).off();db.ref('callLogs/'+me.uid).off();if(gmsgRef)gmsgRef.off();curG=null;db.ref('contacts/'+me.uid).off();contacts={};db.ref('unread/'+me.uid).off();db.ref('userChats/'+me.uid).off();lastMsg={};if(msgRef)msgRef.off();if(peer)peer.destroy();
   if(connRef)connRef.off();cur=null;users={};unread={};
   db.ref('announcements/lastMsg').off();if(oRef)oRef.off();curO=false;ann=null;annSeen=0;syncCompose();
-  OneSignalDeferred.push(function(OS){try{OS.logout()}catch(e){}});
+  pushForget();
   $('#settings').classList.add('hide');$('#chat').classList.add('hide');$('#welcome').classList.remove('hide');$('#app').classList.remove('inchat');
   auth.signOut();
 };
@@ -1203,45 +1191,41 @@ $('#lkForgot').onclick=async()=>{if(!confirm(t('lockForgotQ')))return;localStora
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockAt=Date.now();else if(lockOn()&&lockAt&&Date.now()-lockAt>30000)showLock()});
 $('#lockBtn').onclick=lockMenu;paintLock();if(lockOn())showLock();
 
-/* ---------- notification permission (settings button + first-login prompt) ---------- */
+/* ---------- push notifications: own Web Push through the Cloudflare Worker ---------- */
 const nState=()=>('Notification' in window)?Notification.permission:'unsupported';
-function paintNotif(){const s=nState();
-  OneSignalDeferred.push(function(OS){let on=false;try{on=s==='granted'&&OS.User.PushSubscription.optedIn===true}catch(e){on=false}
-    $('#notifSw').classList.toggle('on',on);$('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')})}
-$('#notifBtn').onclick=()=>{const s=nState();if(s==='unsupported')return toast(t('notifUnsup'));if(s==='denied'){alert(t('notifHow'));return}
-  OneSignalDeferred.push(async function(OS){try{
-    if(s==='granted'&&OS.User.PushSubscription.optedIn){localStorage.kcNotifOff='1';await OS.User.PushSubscription.optOut()}
-    else{await OS.Notifications.requestPermission();if(Notification.permission==='granted'){localStorage.removeItem('kcNotifOff');await OS.User.PushSubscription.optIn();toast(t('notifDone'))}}
-  }catch(e){console.error(e)}paintNotif()})};
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const pushOn=()=>nState()==='granted'&&!localStorage.kcNotifOff&&!!localStorage.kcPushId;
+function paintNotif(){const s=nState(),on=pushOn();$('#notifSw').classList.toggle('on',on);
+  $('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')}
+async function pushEnable(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!me)throw new Error('unsupported');
+  const reg=await navigator.serviceWorker.register('kodo-sw.js',{scope:'./'});await navigator.serviceWorker.ready;
+  const key=u8((await (await fetch(PUSH_RELAY+'pub')).json()).key);
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(!k||String.fromCharCode(...new Uint8Array(k))!==String.fromCharCode(...key)){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  const j=sub.toJSON(),id=j.endpoint.replace(/[^A-Za-z0-9_-]/g,'').slice(-24);
+  await db.ref('users/'+me.uid+'/push/'+id).set({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+  localStorage.kcPushId=id;return id}
+async function pushForget(){try{const id=localStorage.kcPushId;if(id&&me)db.ref('users/'+me.uid+'/push/'+id).remove();localStorage.removeItem('kcPushId');
+  const reg=await navigator.serviceWorker.getRegistration('./');const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}}
+function ensureOptIn(){if(nState()==='granted'&&!localStorage.kcNotifOff)pushEnable().then(paintNotif).catch(e=>{console.error('push',e);paintNotif()});else paintNotif()}
+$('#notifBtn').onclick=async()=>{const s=nState();if(s==='unsupported')return toast(t('notifUnsup'));if(s==='denied'){alert(t('notifHow'));return}
+  try{if(pushOn()){localStorage.kcNotifOff='1';await pushForget()}
+    else{if(s!=='granted'&&await Notification.requestPermission()!=='granted'){paintNotif();return}
+      localStorage.removeItem('kcNotifOff');await pushEnable();toast(t('notifDone'))}}catch(e){alert('push: '+e.message)}
+  paintNotif()};
 function askNotif(){if(localStorage.kcNotifAsk||nState()!=='default')return;
   setTimeout(()=>{if(nState()!=='default')return;localStorage.kcNotifAsk='1';$('#npr').classList.remove('hide')},1500)}
 $('#nprOk').onclick=()=>{$('#npr').classList.add('hide');$('#notifBtn').onclick()};
 $('#nprNo').onclick=()=>$('#npr').classList.add('hide');
 $('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
+$('#ntestBtn').onclick=async()=>{const L=[],add=(k,v)=>L.push(k+': '+v);
+  add('permission',nState());add('saved',localStorage.kcPushId?'yes':'NO');
+  try{const reg=await navigator.serviceWorker.getRegistration('./');add('worker',reg&&reg.active?reg.active.scriptURL.split('/').pop():'NONE');add('browserPush',reg&&await reg.pushManager.getSubscription()?'yes':'NO')}catch(e){add('worker','error '+e.message)}
+  try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('relay',r.status+' '+(await r.text()).slice(0,200))}catch(e){add('relay','FAILED '+e.message)}
+  alert(L.join('\n'))};
 
-$('#ntestBtn').onclick=()=>OneSignalDeferred.push(async function(OS){
-  const L=[],add=(k,v)=>L.push(k+': '+v);
-  try{add('permission',nState());add('optedIn',String(OS.User.PushSubscription.optedIn));add('subscription',(OS.User.PushSubscription.id||'none').slice(0,8));add('externalId',OS.User.externalId?'set':'none')}catch(e){add('sdk','error '+e.message)}
-  try{add('token',OS.User.PushSubscription.token?'present':'MISSING')}catch(e){}
-  try{const rs=await navigator.serviceWorker.getRegistrations();add('workers',rs.length?rs.map(r=>((r.active||r.waiting||r.installing||{}).scriptURL||'?').split('/').pop()+' @'+r.scope.replace(location.origin,'')).join(' | '):'NONE');
-    const rg=rs.find(r=>/Kodo-chat/.test(r.scope));if(rg){const sb=await rg.pushManager.getSubscription();add('browserPush',sb?'yes':'NO')}}catch(e){add('workers','error '+e.message)}
-  try{for(const u of ['/Kodo-chat/OneSignalSDKWorker.js','/Kodo-chat/Kodo-chat/OneSignalSDKWorker.js']){const r=await fetch(u,{cache:'no-store'});add('file '+u.replace('/Kodo-chat/','~/').slice(0,34),r.status)}}catch(e){add('file','error '+e.message)}
-  try{const rg=await navigator.serviceWorker.register('/Kodo-chat/OneSignalSDKWorker.js',{scope:'/Kodo-chat/'});add('manualRegister','OK '+rg.scope.replace(location.origin,''))}catch(e){add('manualRegister',e.name+': '+e.message)}
-  try{const rg=(await navigator.serviceWorker.getRegistrations()).find(r=>/Kodo-chat/.test(r.scope));
-    if(!rg)add('directSubscribe','no worker');
-    else if(!rg.active)add('directSubscribe','worker not active yet: '+((rg.installing||rg.waiting||{}).state||'?'));
-    else if(await rg.pushManager.getSubscription())add('directSubscribe','already subscribed');
-    else{const k='BJaHjVf70YDq4FXoepDFuZBiwpqKGhDy92cT7002X7ES6Sd1JaexkgvQuhdAr_buHRdnkkE9CtOGUgVZItiHgIo',b=atob(k.replace(/-/g,'+').replace(/_/g,'/')),u8=Uint8Array.from(b,c=>c.charCodeAt(0));
-      const s=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8});add('directSubscribe','OK '+new URL(s.endpoint).host);await s.unsubscribe()}
-  }catch(e){add('directSubscribe',e.name+': '+e.message)}
-  add('online',String(navigator.onLine));
-  add('relay',PUSH_RELAY?'set':'EMPTY');
-  try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('worker',r.status+' '+(await r.text()).slice(0,220))}catch(e){add('worker','FAILED '+e.message)}
-  alert(L.join('\n'))});
-function ensureOptIn(){OneSignalDeferred.push(async function(OS){try{
-  if(nState()==='granted'&&!localStorage.kcNotifOff&&OS.User.PushSubscription.optedIn!==true)await OS.User.PushSubscription.optIn();
-  if(!ensureOptIn.b){ensureOptIn.b=1;OS.User.PushSubscription.addEventListener('change',paintNotif)}
-}catch(e){console.error('optIn',e)}paintNotif()})}
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
