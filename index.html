@@ -1197,23 +1197,32 @@ const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';ret
 const pushOn=()=>nState()==='granted'&&!localStorage.kcNotifOff&&!!localStorage.kcPushId;
 function paintNotif(){const s=nState(),on=pushOn();$('#notifSw').classList.toggle('on',on);
   $('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')}
+let pstep='-';
+const withTO=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+function swReady(reg){return new Promise((res,rej)=>{const w=reg.installing||reg.waiting||reg.active;if(!w)return rej(new Error('no worker'));
+  if(w.state==='activated')return res();const to=setTimeout(()=>rej(new Error('worker stuck: '+w.state)),10000);
+  w.addEventListener('statechange',()=>{if(w.state==='activated'){clearTimeout(to);res()}})})}
 async function pushEnable(){
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!me)throw new Error('unsupported');
-  const reg=await navigator.serviceWorker.register('kodo-sw.js',{scope:'./'});await navigator.serviceWorker.ready;
-  const key=u8((await (await fetch(PUSH_RELAY+'pub')).json()).key);
-  let sub=await reg.pushManager.getSubscription();
+  pstep='support';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!me)throw new Error('unsupported or not logged in');
+  pstep='register';const reg=await navigator.serviceWorker.register('kodo-sw.js',{scope:'./'});
+  pstep='activate';await swReady(reg);
+  pstep='key';const kr=await fetch(PUSH_RELAY+'pub');if(!kr.ok)throw new Error('pub '+kr.status);const ks=String((await kr.json()).key||'').trim(),bad=[...ks].filter(c=>!/[A-Za-z0-9_-]/.test(c));
+  if(bad.length)throw new Error('VAPID key has bad characters '+bad.map(c=>'U+'+c.codePointAt(0).toString(16)).join(',')+' (length '+ks.length+')');
+  const key=u8(ks);if(key.length!==65)throw new Error('VAPID key wrong length '+ks.length+' (should be 87)');
+  pstep='subscribe';let sub=await reg.pushManager.getSubscription();
   if(sub){const k=sub.options&&sub.options.applicationServerKey;if(!k||String.fromCharCode(...new Uint8Array(k))!==String.fromCharCode(...key)){await sub.unsubscribe();sub=null}}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-  const j=sub.toJSON(),id=j.endpoint.replace(/[^A-Za-z0-9_-]/g,'').slice(-24);
+  pstep='save';const j=sub.toJSON(),id=j.endpoint.replace(/[^A-Za-z0-9_-]/g,'').slice(-24);
   await db.ref('users/'+me.uid+'/push/'+id).set({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
-  localStorage.kcPushId=id;return id}
+  localStorage.kcPushId=id;localStorage.removeItem('kcPushErr');pstep='done';return id}
 async function pushForget(){try{const id=localStorage.kcPushId;if(id&&me)db.ref('users/'+me.uid+'/push/'+id).remove();localStorage.removeItem('kcPushId');
   const reg=await navigator.serviceWorker.getRegistration('./');const s=reg&&await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}}
-function ensureOptIn(){if(nState()==='granted'&&!localStorage.kcNotifOff)pushEnable().then(paintNotif).catch(e=>{console.error('push',e);paintNotif()});else paintNotif()}
+function ensureOptIn(){if(nState()==='granted'&&!localStorage.kcNotifOff)withTO(pushEnable(),25000).then(paintNotif).catch(e=>{localStorage.kcPushErr=e.message+' @'+pstep;console.error('push',e);paintNotif()});else paintNotif()}
 $('#notifBtn').onclick=async()=>{const s=nState();if(s==='unsupported')return toast(t('notifUnsup'));if(s==='denied'){alert(t('notifHow'));return}
-  try{if(pushOn()){localStorage.kcNotifOff='1';await pushForget()}
-    else{if(s!=='granted'&&await Notification.requestPermission()!=='granted'){paintNotif();return}
-      localStorage.removeItem('kcNotifOff');await pushEnable();toast(t('notifDone'))}}catch(e){alert('push: '+e.message)}
+  try{if(pushOn()){localStorage.kcNotifOff='1';await pushForget();toast('OFF')}
+    else{toast('...');if(s!=='granted'&&await Notification.requestPermission()!=='granted'){paintNotif();return}
+      localStorage.removeItem('kcNotifOff');await withTO(pushEnable(),25000);toast(t('notifDone'))}}
+  catch(e){localStorage.kcPushErr=e.message+' @'+pstep;alert('push error: '+e.message+'\nstep: '+pstep)}
   paintNotif()};
 function askNotif(){if(localStorage.kcNotifAsk||nState()!=='default')return;
   setTimeout(()=>{if(nState()!=='default')return;localStorage.kcNotifAsk='1';$('#npr').classList.remove('hide')},1500)}
@@ -1221,7 +1230,7 @@ $('#nprOk').onclick=()=>{$('#npr').classList.add('hide');$('#notifBtn').onclick(
 $('#nprNo').onclick=()=>$('#npr').classList.add('hide');
 $('#npr').onclick=e=>{if(e.target.id==='npr')$('#npr').classList.add('hide')};
 $('#ntestBtn').onclick=async()=>{const L=[],add=(k,v)=>L.push(k+': '+v);
-  add('permission',nState());add('saved',localStorage.kcPushId?'yes':'NO');
+  add('permission',nState());add('saved',localStorage.kcPushId?'yes':'NO');add('notifOff',localStorage.kcNotifOff?'YES (user turned off)':'no');add('lastError',localStorage.kcPushErr||'none');
   try{const reg=await navigator.serviceWorker.getRegistration('./');add('worker',reg&&reg.active?reg.active.scriptURL.split('/').pop():'NONE');add('browserPush',reg&&await reg.pushManager.getSubscription()?'yes':'NO')}catch(e){add('worker','error '+e.message)}
   try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('relay',r.status+' '+(await r.text()).slice(0,200))}catch(e){add('relay','FAILED '+e.message)}
   alert(L.join('\n'))};
