@@ -1206,8 +1206,7 @@ async function pushEnable(){
   pstep='support';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!me)throw new Error('unsupported or not logged in');
   pstep='register';const reg=await navigator.serviceWorker.register('kodo-sw.js',{scope:'./'});
   pstep='activate';await swReady(reg);
-  pstep='key';const kr=await fetch(PUSH_RELAY+'pub');if(!kr.ok)throw new Error('pub '+kr.status);const ks=String((await kr.json()).key||'').trim(),bad=[...ks].filter(c=>!/[A-Za-z0-9_-]/.test(c));
-  if(bad.length)throw new Error('VAPID key has bad characters '+bad.map(c=>'U+'+c.codePointAt(0).toString(16)).join(',')+' (length '+ks.length+')');
+  pstep='key';const kr=await fetch(PUSH_RELAY+'pub');if(!kr.ok)throw new Error('pub '+kr.status);const ks=String((await kr.json()).key||'').replace(/[^A-Za-z0-9_-]/g,'');
   const key=u8(ks);if(key.length!==65)throw new Error('VAPID key wrong length '+ks.length+' (should be 87)');
   pstep='subscribe';let sub=await reg.pushManager.getSubscription();
   if(sub){const k=sub.options&&sub.options.applicationServerKey;if(!k||String.fromCharCode(...new Uint8Array(k))!==String.fromCharCode(...key)){await sub.unsubscribe();sub=null}}
