@@ -342,7 +342,7 @@ body{background:radial-gradient(60vmax 60vmax at 10% 6%,rgba(125,208,192,.6),tra
     <div class="sec" data-i="secPers"></div>
     <div class="lst">
       <button class="sr" id="notifBtn"><span class="ti">🔔</span><span><b data-i="notifT"></b><small id="notifSub"></small></span><span class="sw" id="notifSw"></span></button>
-      <button class="sr" id="ntestBtn"><span class="ti">🧪</span><span><b data-i="ntestT"></b><small data-i="ntestSub"></small></span></button>
+      <button class="sr hide" id="ntestBtn"><span class="ti">🧪</span><span><b data-i="ntestT"></b><small data-i="ntestSub"></small></span></button>
       <button class="sr" id="wpBtn"><span class="ti">🎨</span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
       <button class="sr" id="starBtn"><span class="ti">⭐</span><span><b data-i="starList"></b></span></button>
       <button class="sr" id="savedBtn"><span class="ti">📝</span><span><b data-i="savedMsg"></b></span></button>
@@ -477,6 +477,10 @@ Object.assign(T.bn,{notifT:'নোটিফিকেশন',notifOn:'চাল�
 Object.assign(T.en,{notifT:'Notifications',notifOn:'On',notifOff:'Off, tap to enable',notifBlocked:'Blocked in browser, tap to see how to unblock',notifUnsup:'Notifications are not supported here (on iPhone, add the site to the Home Screen first)',notifHow:'Notifications are blocked.\n\nIn Chrome: tap the icon left of the address bar → Permissions → Notifications → Allow, then refresh the page.',notifDone:'Notifications enabled',notifAskT:'Turn on notifications?',notifAskP:'So you never miss a message or call, even when the app is closed.',notifAllow:'Allow',notifLater:'Later'});
 Object.assign(T.bn,{ntestT:'নোটিফিকেশন পরীক্ষা',ntestSub:'নিজের ফোনে টেস্ট পুশ পাঠিয়ে অবস্থা দেখুন'});
 Object.assign(T.en,{ntestT:'Notification test',ntestSub:'Send yourself a test push and see the status'});
+Object.assign(T.bn,{trWait:'অনুবাদ হচ্ছে…',trFail:'অনুবাদ করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।',trCopy:'কপি করুন',trOpen:'Google Translate-এ খুলুন'});
+Object.assign(T.en,{trWait:'Translating…',trFail:'Could not translate. Check your internet and try again.',trCopy:'Copy',trOpen:'Open in Google Translate'});
+Object.assign(T.bn,{wpTooBig:'ছবিটি সেভ করা গেল না, অন্য একটি ছবি বেছে নিন'});
+Object.assign(T.en,{wpTooBig:'Could not save the picture, choose another one'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -1140,9 +1144,22 @@ function showSaved(){const a=ldJ(svK(),'[]');$('#lsT').textContent='📝 '+t('sa
 $('#starBtn').onclick=showStars;$('#savedBtn').onclick=showSaved;
 const WP=['','#d9f7e8','#cfe8ff','#ffe3ec','#fff3c4','#e8dcff','linear-gradient(160deg,#d4fc79,#96e6a1)','linear-gradient(160deg,#a1c4fd,#c2e9fb)','linear-gradient(160deg,#fbc2eb,#a6c1ee)','linear-gradient(160deg,#f6d365,#fda085)','linear-gradient(160deg,#232526,#414345)','linear-gradient(160deg,#0f2027,#2c5364)'];
 const curWp=()=>{const v=localStorage.kcWp||'';return /^\d$/.test(v)?'':v};
-function applyWp(){const v=curWp();$('#msgs').style.background=v;$('#wpDot').style.background=v||'var(--grad)'}
+const wpCss=v=>v==='IMG'?'url('+(localStorage.kcWpImg||'')+') center/cover no-repeat':v;
+function applyWp(){const v=curWp(),c=wpCss(v);$('#msgs').style.background=c;$('#wpDot').style.background=c||'var(--grad)'}
+function wpPick(file){
+  const r=new FileReader();
+  r.onload=()=>{const im=new Image();
+    im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      let q=.78,d=cv.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.35){q-=.1;d=cv.toDataURL('image/jpeg',q)}
+      try{localStorage.kcWpImg=d;localStorage.kcWp='IMG';applyWp();buildWp()}catch(e){toast(t('wpTooBig'))}};
+    im.onerror=()=>toast(t('wpTooBig'));im.src=r.result};
+  r.onerror=()=>toast(t('wpTooBig'));r.readAsDataURL(file)}
 function buildWp(){const G=$('#wpG'),v=curWp();G.innerHTML='';
   WP.forEach(w=>{const c=document.createElement('div');c.className='wc'+(w===v?' on':'');c.style.background=w||'var(--gl)';if(!w)c.textContent='⊘';c.onclick=()=>{localStorage.kcWp=w;applyWp();buildWp()};G.appendChild(c)});
+  if(localStorage.kcWpImg){const pv=document.createElement('div');pv.className='wc'+(v==='IMG'?' on':'');pv.style.background='url('+localStorage.kcWpImg+') center/cover';pv.onclick=()=>{localStorage.kcWp='IMG';applyWp();buildWp()};G.appendChild(pv)}
+  const gl=document.createElement('label'),gi=document.createElement('input');gl.className='wc';gl.style.background='var(--gl)';gl.textContent='🖼️';
+  gi.type='file';gi.accept='image/*';gi.onchange=()=>{if(gi.files&&gi.files[0])wpPick(gi.files[0])};gl.appendChild(gi);G.appendChild(gl);
   const l=document.createElement('label'),i=document.createElement('input');l.className='wc';l.style.background='conic-gradient(red,yellow,lime,aqua,blue,magenta,red)';i.type='color';
   i.oninput=e=>{localStorage.kcWp=e.target.value;applyWp()};l.appendChild(i);G.appendChild(l)}
 $('#wpBtn').onclick=()=>{buildWp();$('#wps').classList.remove('hide')};
@@ -1195,7 +1212,7 @@ $('#lockBtn').onclick=lockMenu;paintLock();if(lockOn())showLock();
 const nState=()=>('Notification' in window)?Notification.permission:'unsupported';
 const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const pushOn=()=>nState()==='granted'&&!localStorage.kcNotifOff&&!!localStorage.kcPushId;
-function paintNotif(){const s=nState(),on=pushOn();$('#notifSw').classList.toggle('on',on);
+function paintNotif(){const s=nState(),on=pushOn();$('#ntestBtn').classList.toggle('hide',!isAdminMe());$('#notifSw').classList.toggle('on',on);
   $('#notifSub').textContent=t(s==='denied'?'notifBlocked':s==='unsupported'?'notifUnsup':on?'notifOn':'notifOff')}
 let pstep='-';
 const withTO=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
@@ -1233,6 +1250,29 @@ $('#ntestBtn').onclick=async()=>{const L=[],add=(k,v)=>L.push(k+': '+v);
   try{const reg=await navigator.serviceWorker.getRegistration('./');add('worker',reg&&reg.active?reg.active.scriptURL.split('/').pop():'NONE');add('browserPush',reg&&await reg.pushManager.getSubscription()?'yes':'NO')}catch(e){add('worker','error '+e.message)}
   try{const tk=await auth.currentUser.getIdToken(),r=await fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[me.uid]}},title:'KodoChat',text:'Test push OK'})});add('relay',r.status+' '+(await r.text()).slice(0,200))}catch(e){add('relay','FAILED '+e.message)}
   alert(L.join('\n'))};
+
+/* ---------- translate / export chat ---------- */
+async function translateText(txt){
+  const tl=lang==='bn'?'bn':'en';
+  try{const r=await withTO(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(txt)),8000);
+    if(r.ok){const j=await r.json(),o=j[0].map(x=>x[0]).join('');if(o)return o}}catch(e){}
+  const r2=await withTO(fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(txt.slice(0,450))+'&langpair=Autodetect|'+tl),8000);
+  const j2=await r2.json(),o2=j2&&j2.responseData&&j2.responseData.translatedText;if(!o2)throw new Error('no result');return o2}
+$('#mmTr').onclick=async()=>{const c=mctx;closeMenu();if(!c||!c.m.text)return;const src=c.m.text;
+  $('#lsT').textContent='🌐 '+t('trans');$('#lsB').innerHTML='<div class="empty">'+esc(t('trWait'))+'</div>';$('#ls').classList.remove('hide');
+  try{const out=await translateText(src);
+    $('#lsB').innerHTML='<div style="white-space:pre-wrap;font-size:15px;line-height:1.55">'+esc(out)+'</div><button class="sm" id="trCp" style="width:100%;margin-top:12px;padding:12px">'+esc(t('trCopy'))+'</button>';
+    $('#trCp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(out).then(()=>toast(t('copied'))).catch(()=>{})}}
+  catch(e){$('#lsB').innerHTML='<div class="empty">'+esc(t('trFail'))+'</div><a class="sm" style="display:block;text-align:center;margin-top:10px;padding:12px" target="_blank" rel="noopener" href="https://translate.google.com/?sl=auto&tl='+(lang==='bn'?'bn':'en')+'&text='+encodeURIComponent(src)+'&op=translate">'+esc(t('trOpen'))+'</a>'}};
+$('#cmExp').onclick=async()=>{$('#cm').classList.add('hide');const my=cur,g=curG;if(!my&&!g)return;
+  try{const s=await db.ref(msgPath('',my,g)).limitToLast(1000).once('value'),clr=my?clrAt(my):0,L=[];
+    s.forEach(c=>{const m=c.val();if(!m||m.deleted||(m.ts&&m.ts<=clr))return;
+      const who=m.from===me.uid?me.name:((users[m.from]||{}).name||'?'),body=m.poll?'📊 '+m.poll.q+' ['+m.poll.o.join(' | ')+']':(m.kind?'['+(m.kind==='image'?t('photoMsg'):(m.name||'file'))+'] ':'')+(m.text||'');
+      L.push('['+new Date(m.ts||Date.now()).toLocaleString()+'] '+who+': '+body)});
+    if(!L.length)return toast(t('expEmpty'));
+    const nm=g?(groups[g]||{}).name:(users[my]||{}).name,a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='KodoChat-'+(nm||'chat')+'.txt';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){dbErr(e)}};
 
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
