@@ -171,6 +171,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pill{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--grad);color:var(--ink);font-weight:700;margin-left:6px}
 .sm{padding:7px 11px;border-radius:12px;font-size:12px;font-weight:700;background:var(--inp);border:1px solid var(--bd)}
 .sm.rd{color:#e5383b}
+#cm{background:transparent;align-items:flex-start;justify-content:flex-end;padding:calc(54px + env(safe-area-inset-top)) 10px 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#cm .box{width:min(262px,84vw);max-width:262px;padding:6px;border-radius:18px;max-height:72vh;background:linear-gradient(145deg,var(--gl),var(--gl2));border:1px solid var(--gb);box-shadow:var(--sh),var(--glh);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);transform-origin:top right;animation:cmpop .2s cubic-bezier(.2,1.2,.4,1)}
+#cm .mact button{padding:14px 16px;border-radius:0;font-size:15.5px;font-weight:500;gap:0;color:var(--tx)}#cm .mact button.rd{color:#e5383b}
+#cm .mact button+button{border-top:1px solid var(--bd)}#cm .mact button:first-child{border-radius:12px 12px 0 0}#cm .mact button:last-child{border-radius:0 0 12px 12px}
+@keyframes cmpop{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:none}}
+.sec{margin:24px 12px 9px}.lst .sr{padding:15px 18px}.lst .sr small{margin-top:2px;line-height:1.35}
+#trRow{padding:5px 14px 0}#trPill{border:1px solid var(--gb);background:var(--gl);color:var(--tx);border-radius:99px;padding:5px 13px;font-size:12.5px;cursor:pointer;box-shadow:var(--glh);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #rm{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:rmf .18s ease}
 .rmc{width:min(310px,86vw);border-radius:24px;overflow:hidden;background:linear-gradient(145deg,var(--gl),var(--gl2));border:1px solid var(--gb);box-shadow:var(--sh),var(--glh);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);animation:rmp .24s cubic-bezier(.2,1.25,.4,1)}
 .rmh{padding:15px 20px;font-weight:700;font-size:16px;border-bottom:1px solid var(--bd);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -326,6 +333,7 @@ body{background:radial-gradient(60vmax 60vmax at 10% 6%,rgba(125,208,192,.6),tra
         <button class="ib" id="ac" aria-label="audio"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
       </div>
       <div id="msgs"></div>
+      <div id="trRow"><button id="trPill"></button></div>
       <div id="tyB" class="hide"><span class="td"></span><span class="td"></span><span class="td"></span><span class="tl" id="tyL"></span></div>
       <div id="rpBar" class="hide"><span id="rpTxt"></span><button class="sm" id="rpX">✕</button></div>
       <div id="editBar" class="hide"><span id="editTxt"></span><button class="sm" id="editCancel" data-i="cancel"></button></div>
@@ -383,7 +391,7 @@ body{background:radial-gradient(60vmax 60vmax at 10% 6%,rgba(125,208,192,.6),tra
 <div id="qrm" class="sheet hide"><div class="box" style="text-align:center"><h2 data-i="myQr"></h2><div id="qrbox"></div><p class="s" data-i="qrHint" style="margin:0 0 10px"></p><div style="display:flex;gap:8px"><button class="btn gbtn" id="qrCopy" data-i="copyLink"></button><button class="btn gbtn" id="qrShare" data-i="shareLink"></button></div><button class="btn" id="qrScan" data-i="scanQr" style="margin-top:8px"></button><button class="link" id="qrClose" data-i="close" style="width:100%"></button></div></div>
 <div id="scan" class="hide"><video id="scv" playsinline muted></video><button id="scClose" aria-label="close">✕</button></div>
 <div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button></div></div></div>
-<div id="cm" class="sheet hide"><div class="box" style="padding:14px"><div class="mact"><button id="cmWp"><span data-i="wallpaper"></span></button><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmPin"><span></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
+<div id="cm" class="sheet hide"><div class="box"><div class="mact"><button id="cmWp"><span data-i="wallpaper"></span></button><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmPin"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
 <div id="fw" class="sheet hide"><div class="box" style="padding:14px;max-height:70vh;overflow:auto"><h3 data-i="fwdTo" style="margin-bottom:8px"></h3><div id="fwList"></div></div></div>
 <div id="ls" class="sheet hide"><div class="box" style="padding:14px;max-height:75vh;overflow:auto"><h3 id="lsT" style="margin-bottom:8px"></h3><div id="lsB"></div></div></div>
 <div id="wps" class="sheet hide"><div class="box" style="padding:22px 20px"><h3 id="wpT" data-i="wallpaper" style="margin-bottom:14px"></h3><div class="wpg" id="wpG"></div></div></div>
@@ -490,6 +498,8 @@ Object.assign(T.bn,{wpTooBig:'ছবিটি সেভ করা গেল ন�
 Object.assign(T.en,{wpTooBig:'Could not save the picture, choose another one'});
 Object.assign(T.bn,{wpThisChat:'এই চ্যাট',rmDel:'চ্যাট ডিলিট',rmClear:'চ্যাট ক্লিয়ার',rmNick:'নিকনেম এডিট',rmDelGrp:'গ্রুপ ডিলিট',rmClearQ:'এই ফোনে এই চ্যাটের সব মেসেজ মুছে ফেলবেন? (অন্য পক্ষের কাছে থাকবে)',rmCleared:'চ্যাট ক্লিয়ার হয়েছে',rmNickQ:'শুধু আপনার ফোনে দেখা যাবে এমন নিকনেম লিখুন (ফাঁকা রাখলে মুছে যাবে)'});
 Object.assign(T.en,{wpThisChat:'This chat',rmDel:'Delete Chat',rmClear:'Clear Chat',rmNick:'Edit Nickname',rmDelGrp:'Delete Group',rmClearQ:'Clear all messages of this chat on this phone? (They stay for the other person)',rmCleared:'Chat cleared',rmNickQ:'Nickname (visible only on this phone, leave empty to remove)'});
+Object.assign(T.bn,{trOrig:'মূল ভাষা',trSendTo:'এই ভাষায় অনুবাদ করে পাঠান',trSendIn:'→'});
+Object.assign(T.en,{trOrig:'Original',trSendTo:'Translate and send in',trSendIn:'→'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -632,7 +642,7 @@ function isLookup(q){return q.includes('@')||/^\+?\d[\d\s\-]{7,}$/.test(q)}
 function lookKey(v){v=v.trim().toLowerCase();
   if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return 'e_'+v.replace(/\./g,',');
   const p=normPhone(v);return p?'p_'+p.replace('+',''):null}
-function renderList(){
+function _renderList(){
   updBadges();renderAct();const q=$('#q').value.trim().toLowerCase(),L=$('#list'),look=isLookup(q);
   const arr=[...new Set([...Object.keys(lastMsg),...Object.keys(contacts)])].filter(k=>users[k]&&!isHid(k)&&(look||!q||(users[k].name||'').toLowerCase().includes(q)))
     .sort((a,b)=>((lastMsg[b]||{}).ts||0)-((lastMsg[a]||{}).ts||0)||(users[b].online?1:0)-(users[a].online?1:0)||(users[a].name||'').localeCompare(users[b].name||''));
@@ -811,7 +821,7 @@ function openGroup(g){
   $('#vc').classList.add('hide');$('#ac').classList.add('hide');
   renderGHeader();renderList();renderGroups();$('#msgs').innerHTML='';
   db.ref('gunread/'+me.uid+'/'+g).remove();
-  gmsgRef=db.ref('groupMsgs/'+g).limitToLast(200);
+  gmsgRef=db.ref('groupMsgs/'+g).limitToLast(120);
   gmsgRef.on('child_added',s=>{if(curG!==g)return;const m=s.val(),box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<140||m.from===me.uid;
     box.appendChild(mkBubble(m,s.key,null,g));if(near)box.scrollTop=box.scrollHeight;if(m.from!==me.uid)db.ref('gunread/'+me.uid+'/'+g).remove()},dbErr);
   gmsgRef.on('child_changed',s=>{if(curG!==g)return;const el=document.querySelector('#msgs [data-mk="'+s.key+'"]');if(el)el.replaceWith(mkBubble(s.val(),s.key,null,g))},dbErr);
@@ -988,7 +998,7 @@ function openChat(uid){
   $('#welcome').classList.add('hide');$('#chat').classList.remove('hide');$('#app').classList.add('inchat');
   renderHeader();renderList();$('#msgs').innerHTML='';
   db.ref('unread/'+me.uid+'/'+uid).remove();
-  msgRef=db.ref('chats/'+cidOf(me.uid,uid)+'/messages').limitToLast(200);
+  msgRef=db.ref('chats/'+cidOf(me.uid,uid)+'/messages').limitToLast(120);
   const my=uid;
   msgRef.on('child_added',s=>{if(cur!==my)return;const m=s.val(),box=$('#msgs');if(m.ts&&m.ts<=clrAt(my))return;
     const near=box.scrollHeight-box.scrollTop-box.clientHeight<140||m.from===me.uid;
@@ -1000,7 +1010,9 @@ function openChat(uid){
 }
 $('#back').onclick=closeThread;
 async function sendMsg(){
-  const v=$('#mi').value.trim();if(!v)return;if(curO)return sendOfficial(v);if(editing)return doEdit(v);if(curG){$('#mi').value='';saveDraft();return sendG({text:v})}if(!cur)return;if(blockedWith(cur))return toast(t('blockedMsg'));const to=cur;$('#mi').value='';saveDraft();
+  if(sendMsg.tr)return;let v=$('#mi').value.trim();if(!v)return;if(curO)return sendOfficial(v);if(editing)return doEdit(v);
+  if(sendLang()){const ck=cur||curG;sendMsg.tr=true;toast(t('trWait'));try{v=await translateText(v,sendLang())}catch(e){sendMsg.tr=false;toast(t('trFail'));return}sendMsg.tr=false;if((cur||curG)!==ck)return}
+  if(curG){$('#mi').value='';saveDraft();return sendG({text:v})}if(!cur)return;if(blockedWith(cur))return toast(t('blockedMsg'));const to=cur;$('#mi').value='';saveDraft();
   const ts=firebase.database.ServerValue.TIMESTAMP,base='chats/'+cidOf(me.uid,to),key=db.ref(base+'/messages').push().key,up={};
   up[base+'/messages/'+key]=Object.assign({from:me.uid,to:to,text:v,ts:ts,status:'sent'},rpObj());
   up['userChats/'+me.uid+'/'+to]={text:v,ts:ts,mine:true,k:key};
@@ -1041,7 +1053,7 @@ const isAdminMe=()=>!!me&&me.uid===ADMIN_UID;
 const offPhoto=()=>{const m=document.querySelector('img.mini');return m?m.src:''};
 const offUnread=()=>!!(ann&&ann.ts&&ann.ts>annSeen&&!curO);
 function markSeen(){if(!me||!ann||!ann.ts)return;annSeen=ann.ts;try{localStorage['kcAnnSeen_'+me.uid]=annSeen}catch(e){}}
-function syncCompose(){try{applyWp()}catch(e){}$('#moreBtn').classList.toggle('hide',curO);
+function syncCompose(){try{applyWp()}catch(e){}{const r=$('#trRow');if(r)r.classList.toggle('hide',curO)}$('#moreBtn').classList.toggle('hide',curO);
   const lock=curO&&!isAdminMe();
   $('.compose').classList.toggle('hide',lock);$('#offNote').classList.toggle('hide',!lock);$('#attBtn').classList.toggle('hide',curO)}
 function renderOHeader(){
@@ -1056,7 +1068,7 @@ function openOfficial(){
   $('#vc').classList.add('hide');$('#ac').classList.add('hide');
   $('#welcome').classList.add('hide');$('#chat').classList.remove('hide');$('#app').classList.add('inchat');
   renderOHeader();syncCompose();$('#msgs').innerHTML='';markSeen();renderList();
-  oRef=db.ref('announcements/messages').limitToLast(200);
+  oRef=db.ref('announcements/messages').limitToLast(120);
   oRef.on('child_added',s=>{if(!curO)return;const m=s.val(),box=$('#msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<140||m.from===(me&&me.uid);
     box.appendChild(mkOBubble(m,s.key));if(near)box.scrollTop=box.scrollHeight},dbErr);
   if(isAdminMe())$('#mi').focus()}
@@ -1272,8 +1284,8 @@ $('#ntestBtn').onclick=async()=>{const L=[],add=(k,v)=>L.push(k+': '+v);
   alert(L.join('\n'))};
 
 /* ---------- translate / export chat ---------- */
-async function translateText(txt){
-  const tl=lang==='bn'?'bn':'en';
+async function translateText(txt,to){
+  const tl=to||(lang==='bn'?'bn':'en');
   try{const r=await withTO(fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+tl+'&dt=t&q='+encodeURIComponent(txt)),8000);
     if(r.ok){const j=await r.json(),o=j[0].map(x=>x[0]).join('');if(o)return o}}catch(e){}
   const r2=await withTO(fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(txt.slice(0,450))+'&langpair=Autodetect|'+tl),8000);
@@ -1318,6 +1330,36 @@ function clearChat(k){if(!confirm(t('rmClearQ')))return;
   if(cur===k)$('#msgs').innerHTML='';toast(t('rmCleared'))}
 function editNick(k){const n=nicks(),v=prompt(t('rmNickQ'),n[k]||'');if(v===null)return;const s=v.trim().slice(0,30);
   if(s)n[k]=s;else delete n[k];nickC=n;svJ('kcNick',n);renderList();if(cur===k)renderHeader()}
+/* ---------- render inbox once per frame ---------- */
+function renderList(){if(renderList.p)return;renderList.p=requestAnimationFrame(()=>{renderList.p=0;_renderList()})}
+/* ---------- send in another language (translate before sending) ---------- */
+const SL=[['','trOrig'],['en','English'],['bn','বাংলা'],['hi','हिन्दी'],['ur','اردو'],['ar','العربية'],['es','Español'],['fr','Français'],['de','Deutsch'],['tr','Türkçe'],['ru','Русский'],['ja','日本語'],['ko','한국어']];
+const sendLang=()=>localStorage.kcSendLang||'';
+function paintTr(){const c=sendLang(),n=SL.find(x=>x[0]===c)||SL[0];$('#trPill').textContent='🌐 '+(c?t('trSendIn')+' '+n[1]:t('trOrig'))}
+$('#trPill').onclick=()=>{closeRM();const o=document.createElement('div'),c=document.createElement('div'),h=document.createElement('div');
+  o.id='rm';c.className='rmc';c.style.maxHeight='72vh';c.style.overflow='auto';h.className='rmh';h.textContent=t('trSendTo');c.appendChild(h);
+  SL.forEach(x=>{const on=sendLang()===x[0];c.appendChild(rmRow(on?'✓':'',x[0]?x[1]:t('trOrig'),()=>{if(x[0])localStorage.kcSendLang=x[0];else localStorage.removeItem('kcSendLang');paintTr()}))});
+  o.appendChild(c);o.onclick=e=>{if(e.target===o)closeRM()};document.body.appendChild(o)};
+paintTr();
+/* ---------- load older messages when scrolling to the top ---------- */
+let olderSt={k:null,done:false,busy:false};
+async function loadOlder(){
+  const ck=cur||curG;if(!ck||curO)return;
+  if(olderSt.k!==ck)olderSt={k:ck,done:false,busy:false};
+  if(olderSt.done||olderSt.busy)return;
+  const box=$('#msgs'),first=box.querySelector('[data-mk]');if(!first)return;
+  olderSt.busy=true;
+  try{
+    const my=cur,g=curG,s=await db.ref(msgPath('',my,g)).orderByKey().endBefore(first.dataset.mk).limitToLast(50).once('value');
+    if((cur||curG)!==ck){olderSt.busy=false;return}
+    const items=[];s.forEach(c=>{items.push([c.key,c.val()])});
+    if(items.length<50)olderSt.done=true;
+    const clr=my?clrAt(my):0,prevH=box.scrollHeight,prevT=box.scrollTop,frag=document.createDocumentFragment();
+    items.forEach(([k,m])=>{if(!m||(my&&m.ts&&m.ts<=clr))return;frag.appendChild(mkBubble(m,k,g?null:my,g))});
+    box.insertBefore(frag,first);box.scrollTop=prevT+(box.scrollHeight-prevH);
+  }catch(e){console.error('older',e)}
+  olderSt.busy=false}
+$('#msgs').addEventListener('scroll',()=>{if($('#msgs').scrollTop<80)loadOlder()},{passive:true});
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
