@@ -421,7 +421,7 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
 <div id="gm" class="sheet hide"><div class="box"><h2 id="gmTitle"></h2><input id="gmName" class="inp" data-p="gname" maxlength="40" style="margin-top:12px"><div class="sec" data-i="pickMembers" style="padding-left:0"></div><div id="gmList"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn gbtn" id="gmCancel" data-i="close"></button><button class="btn" id="gmOk"></button></div></div></div>
 <div id="qrm" class="sheet hide"><div class="box" style="text-align:center"><h2 data-i="myQr"></h2><div id="qrbox"></div><p class="s" data-i="qrHint" style="margin:0 0 10px"></p><div style="display:flex;gap:8px"><button class="btn gbtn" id="qrCopy" data-i="copyLink"></button><button class="btn gbtn" id="qrShare" data-i="shareLink"></button></div><button class="btn" id="qrScan" data-i="scanQr" style="margin-top:8px"></button><button class="link" id="qrClose" data-i="close" style="width:100%"></button></div></div>
 <div id="scan" class="hide"><video id="scv" playsinline muted></video><button id="scClose" aria-label="close">✕</button></div>
-<div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button></div></div></div>
+<div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button><button id="mmInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="infoT"></span></button></div></div></div>
 <div id="cm" class="sheet hide"><div class="box"><div class="mact"><button id="cmWp"><span data-i="wallpaper"></span></button><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmLoc"><span data-i="locShare"></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmPin"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
 <div id="fw" class="sheet hide"><div class="box" style="padding:14px;max-height:70vh;overflow:auto"><h3 data-i="fwdTo" style="margin-bottom:8px"></h3><div id="fwList"></div></div></div>
 <div id="ls" class="sheet hide"><div class="box" style="padding:14px;max-height:75vh;overflow:auto"><h3 id="lsT" style="margin-bottom:8px"></h3><div id="lsB"></div></div></div>
@@ -537,6 +537,8 @@ Object.assign(T.bn,{locShare:'📍 লোকেশন পাঠান',locMsg:'�
 Object.assign(T.en,{locShare:'📍 Share location',locMsg:'Location',locAsk:'Send your current location to this chat?',locWait:'Finding your location…',locDenied:'Location permission denied',locNo:'Location is not supported here',locOpen:'Open in map',glassT:'Glass',glassLow:'Low',glassMid:'Medium',glassHigh:'High'});
 Object.assign(T.bn,{secInv:'বন্ধুরা',invT:'বন্ধুকে ইনভাইট করুন',invSub:'অ্যাপের লিংক শেয়ার করুন',invText:'আমি KodoChat ব্যবহার করছি, তুমিও জয়েন করো:',invCopied:'ইনভাইট লিংক কপি হয়েছে',invCopy:'এই লেখাটি কপি করে বন্ধুকে পাঠান',tySndT:'টাইপিং শব্দ',sndOn:'চালু আছে',sndOff:'বন্ধ আছে'});
 Object.assign(T.en,{secInv:'FRIENDS',invT:'Invite a friend',invSub:'Share the app link',invText:'I am using KodoChat, join me:',invCopied:'Invite link copied',invCopy:'Copy this text and send it to your friend',tySndT:'Typing sound',sndOn:'On',sndOff:'Off'});
+Object.assign(T.bn,{infoT:'ইনফো',infoSent:'পাঠানো হয়েছে',infoDlv:'ফোনে পৌঁছেছে',infoSeen:'দেখেছে',infoStatus:'অবস্থা',infoNoDlv:'এখনো পৌঁছায়নি',infoNoSeen:'এখনো দেখেনি',infoUnk:'সময় জানা নেই',infoFrom:'প্রেরক',infoRead:'আপনি পড়েছেন',infoType:'ধরন',infoChars:'অক্ষর',infoEdited:'এডিট করা হয়েছে',infoFwd:'ফরওয়ার্ড করা',typeText:'লেখা',typePhoto:'ছবি',typeFile:'ফাইল',typePoll:'পোল',typeLoc:'লোকেশন',st_sent:'Sent (পাঠানো হয়েছে)',st_delivered:'Delivered (ফোনে পৌঁছেছে)',st_seen:'Seen (দেখেছে)'});
+Object.assign(T.en,{infoT:'Info',infoSent:'Sent',infoDlv:'Delivered',infoSeen:'Seen',infoStatus:'Status',infoNoDlv:'Not delivered yet',infoNoSeen:'Not seen yet',infoUnk:'Time unknown',infoFrom:'From',infoRead:'You read it',infoType:'Type',infoChars:'characters',infoEdited:'Edited',infoFwd:'Forwarded',typeText:'Text',typePhoto:'Photo',typeFile:'File',typePoll:'Poll',typeLoc:'Location',st_sent:'Sent',st_delivered:'Delivered',st_seen:'Seen'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -997,7 +999,7 @@ function openMenu(m,key,my,gid){
   mctx={m:m,key:key,my:my,gid:gid};const mine=m.from===me.uid;
   $('#mmCopy').classList.toggle('hide',!m.text);$('#mmStar span').textContent=t(isStar(gid?'G:'+gid:cidOf(me.uid,my),key)?'unstar':'star');$('#mmFwd').classList.toggle('hide',!!m.deleted);$('#mmTr').classList.toggle('hide',!m.text||!!m.poll);
   $('#mmEdit').classList.toggle('hide',!(mine&&!m.kind&&m.text&&!m.poll));
-  $('#mmDel').classList.toggle('hide',!mine);
+  $('#mmDel').classList.toggle('hide',!mine);$('#mmInfo').classList.toggle('hide',!!m.deleted);
   $('#mmGrid').classList.add('hide');$('#mm').classList.remove('hide')}
 const closeMenu=()=>$('#mm').classList.add('hide');
 $('#mm').onclick=e=>{if(e.target.id==='mm')closeMenu()};
@@ -1043,7 +1045,7 @@ function openChat(uid){
     const near=box.scrollHeight-box.scrollTop-box.clientHeight<140||m.from===me.uid;
     const d=mkBubble(m,s.key,my);
     box.appendChild(d);if(near)box.scrollTop=box.scrollHeight;
-    if(m.from!==me.uid){db.ref('unread/'+me.uid+'/'+my).remove();if(m.status!=='seen'){seenQ.push({my:my,key:s.key});flushSeen()}}},dbErr);
+    if(m.from!==me.uid){db.ref('unread/'+me.uid+'/'+my).remove();if(m.status!=='seen'){seenQ.push({my:my,key:s.key,d:!!m.dAt});flushSeen()}}},dbErr);
   msgRef.on('child_changed',s=>{if(cur!==my)return;const el=document.querySelector('#msgs [data-mk="'+s.key+'"]');if(el)el.replaceWith(mkBubble(s.val(),s.key,my))},dbErr);
   $('#mi').focus();loadDraft();
 }
@@ -1068,6 +1070,7 @@ function setDlv(from,k){
   if(!me||dlvDone[k])return;dlvDone[k]=1;
   db.ref('chats/'+cidOf(me.uid,from)+'/messages/'+k+'/status')
     .transaction(c=>(c==='seen'||c==='delivered')?undefined:'delivered')
+    .then(r=>{if(r&&r.committed&&r.snapshot.val()==='delivered')db.ref('chats/'+cidOf(me.uid,from)+'/messages/'+k+'/dAt').set(firebase.database.ServerValue.TIMESTAMP)})
     .catch(e=>{delete dlvDone[k];console.error('delivered',e)})}
 const sweepDone={};
 function sweepPeer(p){
@@ -1080,7 +1083,7 @@ function markDelivered(){
 /* receiver has the chat open and the tab/app is active: 'sent'/'delivered' -> 'seen' */
 function flushSeen(){
   if(document.hidden||!cur||!me)return;const up={};let n=0;
-  while(seenQ.length){const x=seenQ.shift();if(x.my!==cur)continue;up['chats/'+cidOf(me.uid,x.my)+'/messages/'+x.key+'/status']='seen';n++}
+  while(seenQ.length){const x=seenQ.shift();if(x.my!==cur)continue;const bp='chats/'+cidOf(me.uid,x.my)+'/messages/'+x.key,TS=firebase.database.ServerValue.TIMESTAMP;up[bp+'/status']='seen';up[bp+'/sAt']=TS;if(!x.d)up[bp+'/dAt']=TS;n++}
   if(n)db.ref().update(up).catch(e=>console.error('seen',e))}
 document.addEventListener('visibilitychange',flushSeen);
 window.addEventListener('focus',flushSeen);
@@ -1448,6 +1451,22 @@ $('#inviteBtn').onclick=async()=>{const url=location.origin+location.pathname.re
   try{await navigator.clipboard.writeText(txt+' '+url);toast(t('invCopied'))}catch(e){prompt(t('invCopy'),txt+' '+url)}};
 (function(){const h=document.querySelector('.brand-row h1');
   if(h)h.innerHTML=[...h.textContent].map((c,i)=>'<span style="animation-delay:'+(.35+i*.07).toFixed(2)+'s">'+c+'</span>').join('')})();
+/* ---------- message info ---------- */
+const fmtFull=ts=>ts?new Date(ts).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'}):'';
+const gap=(a,b)=>{if(!a||!b)return'';const s=Math.max(0,Math.round((b-a)/1000));return s<60?' (+'+s+' s)':s<3600?' (+'+Math.floor(s/60)+' min)':' (+'+Math.floor(s/3600)+' h)'};
+$('#mmInfo').onclick=()=>{const c=mctx;closeMenu();if(!c)return;const m=c.m,mine=m.from===me.uid,rows=[];
+  const add=(ic,k,v)=>rows.push('<div class="u" style="cursor:default"><div class="m"><div class="n">'+ic+' '+esc(k)+'</div><div class="st" style="white-space:normal">'+esc(v)+'</div></div></div>');
+  const stt=m.status||(m.seen?'seen':(m.dlv?'delivered':'sent'));
+  const type=m.poll?'typePoll':m.loc?'typeLoc':m.kind==='image'?'typePhoto':m.kind?'typeFile':'typeText';
+  add('🕒',t('infoSent'),fmtFull(m.ts));
+  if(!c.gid&&mine){
+    add('📲',t('infoDlv'),m.dAt?fmtFull(m.dAt)+gap(m.ts,m.dAt):(stt!=='sent'?t('infoUnk'):t('infoNoDlv')));
+    add('👁️',t('infoSeen'),m.sAt?fmtFull(m.sAt)+gap(m.ts,m.sAt):(stt==='seen'?t('infoUnk'):t('infoNoSeen')));
+    add('✅',t('infoStatus'),t('st_'+stt))}
+  else{add('👤',t('infoFrom'),mine?me.name:((users[m.from]||{}).name||'?'));if(!c.gid&&!mine&&m.sAt)add('👁️',t('infoRead'),fmtFull(m.sAt))}
+  add('📄',t('infoType'),t(type)+(m.text&&!m.poll&&!m.loc?' · '+[...m.text].length+' '+t('infoChars'):'')+(m.size?' · '+Math.max(1,Math.round(m.size/1024))+' KB':''));
+  if(m.edited)add('✏️',t('infoEdited'),'✓');if(m.fw)add('↪️',t('infoFwd'),'✓');
+  $('#lsT').textContent='ℹ️ '+t('infoT');$('#lsB').innerHTML=rows.join('');$('#ls').classList.remove('hide')};
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
