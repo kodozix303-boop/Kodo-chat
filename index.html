@@ -292,6 +292,20 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
 @keyframes bPulse{0%{box-shadow:0 0 0 0 rgba(22,224,164,.55)}100%{box-shadow:0 0 0 22px rgba(22,224,164,0)}}
 @keyframes bLtr{from{opacity:0;transform:translateY(12px) scale(.8)}to{opacity:1;transform:none}}
 #inviteBtn .ti{background:rgba(255,120,80,.22)}#tySndBtn .ti{background:rgba(70,150,255,.22)}
+/* ---- WhatsApp-style settings rows (plain line icons) ---- */
+.lst .sr .ti{width:32px;height:32px;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--mu);font-size:0}
+.sr .ti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lst .sr::after{display:none!important}.lst .sr+.sr::before{left:66px}
+#accL .sr:not(:last-child) .ti{width:44px;height:44px;border-radius:50%;background:var(--grad)!important;color:#04140e;font-size:17px;font-weight:700}
+/* ---- account page ---- */
+.navav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;box-shadow:0 0 0 2px var(--gb);background-size:cover}
+#acct{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(40px) saturate(150%);backdrop-filter:blur(40px) saturate(150%)}
+[data-theme=dark] #acct{background:rgba(8,12,14,.45)}#acct .ch{background:transparent;border:0;box-shadow:none}
+.fbcard{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(145deg,var(--gl),var(--gl2));border:1px solid var(--gb);box-shadow:var(--sh),var(--glh);text-align:center;padding-bottom:20px;margin-bottom:6px}
+.fbcover{height:120px;background:linear-gradient(120deg,#19c9a0,#2fb4e8 55%,#8b7bff)}
+.fbav{width:112px;height:112px;border-radius:50%;margin:-58px auto 10px;border:4px solid rgba(255,255,255,.92);box-shadow:var(--sh);font-size:44px;display:grid;place-items:center;color:#fff;font-weight:700;position:relative;overflow:hidden}
+[data-theme=dark] .fbav{border-color:rgba(30,36,42,.95)}
+.fbname{font-size:23px;font-weight:800;color:var(--tx);padding:0 14px}.fbmail{color:var(--mu);font-size:14px;margin-top:3px}.fbedit{margin-top:14px;padding:10px 24px}
 </style>
 </head>
 <body>
@@ -347,6 +361,7 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
       <button class="on" data-t="home"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span data-i="tChats"></span><b class="nb hide" id="nbH"></b></button>
       <button data-t="calls"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><span data-i="tCalls"></span><b class="nb hide" id="nbC"></b></button>
       <button data-t="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 015.5 5"/></svg><span data-i="tGroups"></span><b class="nb hide" id="nbG"></b></button>
+      <button id="navAcct" data-a="acct"><span class="navav" id="navAv"></span><span data-i="tAcct"></span></button>
     </nav>
   </section>
   <section id="main">
@@ -371,34 +386,41 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
   </section>
 </div>
 
+<div id="acct" class="hide">
+  <div class="ch"><button class="ib" id="closeAcct" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 data-i="acctT"></h3><button class="ib" id="acctEdit" aria-label="edit" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.8 2.8 0 00-4-4L4 15z"/></svg></button></div>
+  <div class="pane">
+    <div class="fbcard"><div class="fbcover"></div><div class="fbav" id="acAv"></div><div class="fbname" id="acName"></div><div class="fbmail" id="acMail"></div><button class="sm fbedit" id="acEdit2" data-i="acEdit"></button></div>
+    <div class="sec" data-i="secAcc"></div>
+    <div class="lst" id="accL"></div>
+  </div>
+</div>
+<div id="pe" class="sheet hide"><div class="box" style="padding:24px 20px;text-align:center"><div class="avwrap" id="peAvBtn" style="display:inline-block"><div class="fbav" id="peAv" style="margin:0 auto 14px"></div><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></div><input id="peName" class="nin" maxlength="40" autocomplete="name" style="text-align:center;width:100%"><button class="sgo" id="peSave" data-i="save" style="width:100%;margin-top:14px"></button></div></div>
 <div id="settings" class="hide">
   <div class="ch"><button class="ib" id="closeSet" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 data-i="settings"></h3></div>
   <div class="pane">
     <div class="pcard"><label class="avwrap"><div class="av" id="sav"></div><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="avIn" accept="image/*" hidden></label><div><input id="nameIn" class="nin" data-p="name" autocomplete="name" maxlength="40"><p id="sid"></p></div><button class="sgo" id="saveProf" data-i="save"></button></div>
     <div class="sec" data-i="appearance"></div>
     <div class="lst">
-      <div class="sr"><span class="ti">🌓</span><span><b data-i="thmT"></b></span><div class="seg2" id="themeSeg"><button class="opt" data-v="light"><span data-i="light"></span></button><button class="opt" data-v="dark"><span data-i="dark"></span></button></div></div>
-      <div class="sr"><span class="ti">🌐</span><span><b data-i="language"></b></span><div class="seg2" id="langSeg"><button class="opt" data-v="bn"><span>বাংলা</span></button><button class="opt" data-v="en"><span>English</span></button></div></div>
+      <div class="sr"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"/></svg></span><span><b data-i="thmT"></b></span><div class="seg2" id="themeSeg"><button class="opt" data-v="light"><span data-i="light"></span></button><button class="opt" data-v="dark"><span data-i="dark"></span></button></div></div>
+      <div class="sr"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/></svg></span><span><b data-i="language"></b></span><div class="seg2" id="langSeg"><button class="opt" data-v="bn"><span>বাংলা</span></button><button class="opt" data-v="en"><span>English</span></button></div></div>
     </div>
-    <div class="sec" data-i="secAcc"></div>
-    <div class="lst" id="accL"></div>
     <div class="sec" data-i="secInv"></div>
-    <div class="lst"><button class="sr" id="inviteBtn"><span class="ti">🎁</span><span><b data-i="invT"></b><small data-i="invSub"></small></span></button></div>
+    <div class="lst"><button class="sr" id="inviteBtn"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M18 8v6M15 11h6"/></svg></span><span><b data-i="invT"></b><small data-i="invSub"></small></span></button></div>
     <div class="sec" data-i="secPers"></div>
     <div class="lst">
-      <button class="sr" id="notifBtn"><span class="ti">🔔</span><span><b data-i="notifT"></b><small id="notifSub"></small></span><span class="sw" id="notifSw"></span></button>
-      <button class="sr hide" id="ntestBtn"><span class="ti">🧪</span><span><b data-i="ntestT"></b><small data-i="ntestSub"></small></span></button>
-      <button class="sr" id="wpBtn"><span class="ti">🎨</span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
-      <button class="sr" id="starBtn"><span class="ti">⭐</span><span><b data-i="starList"></b></span></button>
-      <button class="sr" id="savedBtn"><span class="ti">📝</span><span><b data-i="savedMsg"></b></span></button>
-      <button class="sr" id="tycBtn"><span class="ti">✍️</span><span><b data-i="tycT"></b><small data-i="tycSub"></small></span><span class="wpdot" id="tycDot"></span></button>
-      <button class="sr" id="tySndBtn"><span class="ti">🔊</span><span><b data-i="tySndT"></b><small id="tySndSub"></small></span><span class="sw" id="tySndSw"></span></button>
+      <button class="sr" id="notifBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21a2 2 0 004 0"/></svg></span><span><b data-i="notifT"></b><small id="notifSub"></small></span><span class="sw" id="notifSw"></span></button>
+      <button class="sr hide" id="ntestBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg></span><span><b data-i="ntestT"></b><small data-i="ntestSub"></small></span></button>
+      <button class="sr" id="wpBtn"><span class="ti"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></span><span><b data-i="wallpaper"></b><small data-i="wpSub"></small></span><span class="wpdot" id="wpDot"></span></button>
+      <button class="sr" id="starBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><span><b data-i="starList"></b></span></button>
+      <button class="sr" id="savedBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/></svg></span><span><b data-i="savedMsg"></b></span></button>
+      <button class="sr" id="tycBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.8 2.8 0 00-4-4L4 15z"/></svg></span><span><b data-i="tycT"></b><small data-i="tycSub"></small></span><span class="wpdot" id="tycDot"></span></button>
+      <button class="sr" id="tySndBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></span><span><b data-i="tySndT"></b><small id="tySndSub"></small></span><span class="sw" id="tySndSw"></span></button>
     </div>
     <div class="sec" data-i="secPriv"></div>
     <div class="lst">
-      <button class="sr" id="lockBtn"><span class="ti">🔐</span><span><b data-i="appLock"></b><small id="lockSub"></small></span><span class="sw" id="lockSw"></span></button>
-      <button class="sr" id="hidBtn"><span class="ti">🙈</span><span><b data-i="hiddenChats"></b><small data-i="hiddenSub"></small></span></button>
-      <button class="sr" id="hsBtn"><span class="ti">👁</span><span><b data-i="lastSeenT"></b><small id="hsSub"></small></span><span class="sw" id="hsSw"></span></button>
+      <button class="sr" id="lockBtn"><span class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b data-i="appLock"></b><small id="lockSub"></small></span><span class="sw" id="lockSw"></span></button>
+      <button class="sr" id="hidBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.5 9.5 0 0121 12a13 13 0 01-3 3.9M6.4 6.5A13 13 0 003 12s3.5 6 9 6a9 9 0 003.4-.7"/></svg></span><span><b data-i="hiddenChats"></b><small data-i="hiddenSub"></small></span></button>
+      <button class="sr" id="hsBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b data-i="lastSeenT"></b><small id="hsSub"></small></span><span class="sw" id="hsSw"></span></button>
     </div>
     <div class="grp row"><div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b data-i="privacy"></b><p data-i="privTxt"></p></div></div>
     <a class="grp row" href="mailto:abdursaif.12@gmail.com"><div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg></div><div><b data-i="helpline"></b><p>abdursaif.12@gmail.com</p></div></a>
@@ -539,6 +561,8 @@ Object.assign(T.bn,{secInv:'বন্ধুরা',invT:'বন্ধুকে �
 Object.assign(T.en,{secInv:'FRIENDS',invT:'Invite a friend',invSub:'Share the app link',invText:'I am using KodoChat, join me:',invCopied:'Invite link copied',invCopy:'Copy this text and send it to your friend',tySndT:'Typing sound',sndOn:'On',sndOff:'Off'});
 Object.assign(T.bn,{infoT:'ইনফো',infoSent:'পাঠানো হয়েছে',infoDlv:'ফোনে পৌঁছেছে',infoSeen:'দেখেছে',infoStatus:'অবস্থা',infoNoDlv:'এখনো পৌঁছায়নি',infoNoSeen:'এখনো দেখেনি',infoUnk:'সময় জানা নেই',infoFrom:'প্রেরক',infoRead:'আপনি পড়েছেন',infoType:'ধরন',infoChars:'অক্ষর',infoEdited:'এডিট করা হয়েছে',infoFwd:'ফরওয়ার্ড করা',typeText:'লেখা',typePhoto:'ছবি',typeFile:'ফাইল',typePoll:'পোল',typeLoc:'লোকেশন',st_sent:'Sent (পাঠানো হয়েছে)',st_delivered:'Delivered (ফোনে পৌঁছেছে)',st_seen:'Seen (দেখেছে)'});
 Object.assign(T.en,{infoT:'Info',infoSent:'Sent',infoDlv:'Delivered',infoSeen:'Seen',infoStatus:'Status',infoNoDlv:'Not delivered yet',infoNoSeen:'Not seen yet',infoUnk:'Time unknown',infoFrom:'From',infoRead:'You read it',infoType:'Type',infoChars:'characters',infoEdited:'Edited',infoFwd:'Forwarded',typeText:'Text',typePhoto:'Photo',typeFile:'File',typePoll:'Poll',typeLoc:'Location',st_sent:'Sent',st_delivered:'Delivered',st_seen:'Seen'});
+Object.assign(T.bn,{tAcct:'অ্যাকাউন্ট',acctT:'অ্যাকাউন্ট',acEdit:'প্রোফাইল এডিট'});
+Object.assign(T.en,{tAcct:'Account',acctT:'Account',acEdit:'Edit profile'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -724,7 +748,8 @@ function dbErr(e){console.error(e);toast(/permission/i.test(e.message||e.code||'
 function prev(k,u){const m=lastMsg[k];return m?(m.mine?'✓ ':'')+m.text:status(u)}
 function avStyle(photo,id){return photo?'background:url('+photo+') center/cover no-repeat':'background:'+gradFor(id)}
 function avTxt(photo,name){return photo?'':esc(ini(name))}
-function paintMe(){$('#sav').textContent=me.photo?'':ini(me.name);$('#sav').style.cssText=avStyle(me.photo,me.uid)}
+function paintMe(){$('#sav').textContent=me.photo?'':ini(me.name);$('#sav').style.cssText=avStyle(me.photo,me.uid);
+  try{const st=avStyle(me.photo,me.uid),tx=me.photo?'':ini(me.name);['acAv','peAv','navAv'].forEach(id=>{const e=$('#'+id);if(e){e.textContent=tx;e.style.cssText=st}});$('#acName').textContent=me.name;$('#acMail').textContent=$('#sid').textContent}catch(e){}}
 function imgToData(file,max,q,square){return new Promise((res,rej)=>{
   const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{let sw=im.width,sh=im.height,sx=0,sy=0;
@@ -1284,7 +1309,7 @@ function renderAccts(){const L=$('#accL');if(!L||!me)return;const a=ldJ('kcAccts
   a.forEach(x=>{const cu=x.uid===me.uid,b=document.createElement('button');b.className='sr';
     b.innerHTML='<span class="ti">'+esc((x.name||'?').trim().charAt(0).toUpperCase())+'</span><span><b>'+esc(x.name||'')+'</b><small>'+esc(x.email)+'</small></span>'+(cu?'<span class="cur">'+esc(t('youAcc'))+'</span>':'<span class="xb">✕</span>');
     if(!cu){b.onclick=()=>switchTo(x);b.querySelector('.xb').onclick=e=>{e.stopPropagation();svJ('kcAccts',ldJ('kcAccts','[]').filter(y=>y.uid!==x.uid));renderAccts()}}L.appendChild(b)});
-  const ad=document.createElement('button');ad.className='sr';ad.innerHTML='<span class="ti">＋</span><span><b>'+esc(t('addAcc'))+'</b></span>';ad.onclick=()=>switchTo(null);L.appendChild(ad)}
+  const ad=document.createElement('button');ad.className='sr';ad.innerHTML='<span class="ti"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>'+esc(t('addAcc'))+'</b></span>';ad.onclick=()=>switchTo(null);L.appendChild(ad)}
 /* ---------- app lock (PIN kept only on this device) ---------- */
 const lockOn=()=>!!localStorage.kcAppPin;
 async function hpa(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kodo-app'+s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa(s)}}
@@ -1467,6 +1492,14 @@ $('#mmInfo').onclick=()=>{const c=mctx;closeMenu();if(!c)return;const m=c.m,mine
   add('📄',t('infoType'),t(type)+(m.text&&!m.poll&&!m.loc?' · '+[...m.text].length+' '+t('infoChars'):'')+(m.size?' · '+Math.max(1,Math.round(m.size/1024))+' KB':''));
   if(m.edited)add('✏️',t('infoEdited'),'✓');if(m.fw)add('↪️',t('infoFwd'),'✓');
   $('#lsT').textContent='ℹ️ '+t('infoT');$('#lsB').innerHTML=rows.join('');$('#ls').classList.remove('hide')};
+/* ---------- account page ---------- */
+$('#navAcct').onclick=()=>{renderAccts();paintMe();$('#acct').classList.remove('hide')};
+$('#closeAcct').onclick=()=>$('#acct').classList.add('hide');
+const openPE=()=>{$('#peName').value=me.name||'';paintMe();$('#pe').classList.remove('hide')};
+$('#acctEdit').onclick=openPE;$('#acEdit2').onclick=openPE;
+$('#pe').onclick=e=>{if(e.target.id==='pe')$('#pe').classList.add('hide')};
+$('#peAvBtn').onclick=()=>$('#avIn').click();
+$('#peSave').onclick=()=>{$('#nameIn').value=$('#peName').value;$('#saveProf').click();$('#pe').classList.add('hide')};
 /* ---------- hidden chats ---------- */
 const isHid=k=>!!me&&!!ldJ('kcHid_'+me.uid,'{}')[k];
 $('#cmHide').onclick=()=>{const k=mk();if(!k)return;$('#cm').classList.add('hide');const h=ldJ('kcHid_'+me.uid,'{}');if(h[k])delete h[k];else h[k]=1;svJ('kcHid_'+me.uid,h);if(h[k])closeThread();renderList();renderGroups();toast(t(h[k]?'chatHidden':'chatUnhidden'))};
