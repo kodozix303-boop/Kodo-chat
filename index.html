@@ -327,6 +327,28 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
 #trPill .ic{width:21px;height:21px;vertical-align:0}.lkic .ic{width:32px;height:32px;vertical-align:0}.wc .ic{width:26px;height:26px;vertical-align:0}
 .cc .ic,.rej .ic,.acc .ic{width:26px;height:26px;vertical-align:0}.hang{transform:rotate(135deg)}
 .pn{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px;margin-left:6px;opacity:.7}
+/* ---- white app + your three designs ---- */
+:root{--gl:rgba(255,255,255,.78);--gl2:rgba(255,255,255,.56);--gb:rgba(24,42,62,.11);--bd:rgba(24,42,62,.08);--sh:0 8px 28px rgba(24,42,62,.10)}
+[data-theme=dark]{--gl:rgba(30,36,42,.34);--gl2:rgba(30,36,42,.18);--gb:rgba(255,255,255,.14);--bd:rgba(255,255,255,.09);--sh:0 12px 38px rgba(0,0,0,.5)}
+body{background-color:#fff;background-image:var(--pat);background-size:var(--patsz);background-position:var(--patpos);background-repeat:var(--patrep);background-attachment:fixed}
+[data-theme=dark] body{background-color:#070b0d}
+html:not([data-theme=dark]),html:not([data-theme=dark])[data-bg=tri],html:not([data-theme=dark]) [data-bg=tri]{--pat:url(bg-tri.jpg);--patsz:cover;--patpos:left center;--patrep:no-repeat}
+html:not([data-theme=dark])[data-bg=city],html:not([data-theme=dark]) [data-bg=city]{--pat:url(bg-city.jpg);--patsz:cover;--patpos:center bottom;--patrep:no-repeat}
+html:not([data-theme=dark])[data-bg=callig],html:not([data-theme=dark]) [data-bg=callig]{--pat:url(bg-callig.jpg);--patsz:cover;--patpos:center;--patrep:no-repeat}
+html:not([data-theme=dark])[data-bg=none],html:not([data-theme=dark]) [data-bg=none]{--pat:none}
+#settings{background:rgba(255,255,255,.5)}[data-theme=dark] #settings{background:rgba(8,12,14,.45)}
+/* ---- account page ---- */
+#acct{overflow-y:auto;background:#fff}[data-theme=dark] #acct{background:#0b1013}
+.ahero{position:relative;flex:none;height:min(58vh,540px);min-height:340px;background-size:cover;background-position:center;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 16px}
+.ahero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30),transparent 30%,transparent 44%,rgba(0,0,0,.66));pointer-events:none}
+.ahero>*{position:relative;z-index:1}.ahero>#acAv{position:absolute;inset:0;z-index:0;display:grid;place-items:center;font-size:130px;font-weight:800;color:rgba(255,255,255,.5)}
+.aback{position:absolute!important;top:calc(14px + env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center;z-index:3!important}
+.aback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aname b{font-size:27px;font-weight:700}.astat{opacity:.8;font-size:14px;margin-top:3px}
+.aact{display:flex;gap:10px;margin-top:16px}
+.aact button{flex:1;padding:13px 6px;border-radius:16px;border:0;background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.aact svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acmail{padding:6px 6px 12px;color:var(--mu);font-size:14.5px}
 </style>
 </head>
 <body>
@@ -408,10 +430,18 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
 </div>
 
 <div id="acct" class="hide">
-  <div class="ch"><button class="ib" id="closeAcct" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 data-i="acctT"></h3><button class="ib" id="acctEdit" aria-label="edit" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.8 2.8 0 00-4-4L4 15z"/></svg></button></div>
+  <div class="ahero" id="ahero">
+    <div id="acAv"></div>
+    <button class="aback" id="closeAcct" aria-label="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button>
+    <div class="aname"><b id="acName"></b><div class="astat" data-i="acOnline"></div></div>
+    <div class="aact">
+      <button id="acPhoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i="acPhoto"></span></button>
+      <button id="acEdit2"><svg viewBox="0 0 24 24"><path d="M4 20l4-1L19 8a2.8 2.8 0 00-4-4L4 15z"/></svg><span data-i="acInfo"></span></button>
+      <button id="acSet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span data-i="acSet"></span></button>
+    </div>
+  </div>
   <div class="pane">
-    <div class="fbcard"><div class="fbcover"></div><div class="fbav" id="acAv"></div><div class="fbname" id="acName"></div><div class="fbmail" id="acMail"></div><button class="sm fbedit" id="acEdit2" data-i="acEdit"></button></div>
-    <div class="sec" data-i="secAcc"></div>
+    <div class="acmail" id="acMail"></div>
     <div class="lst" id="accL"></div>
   </div>
 </div>
@@ -419,7 +449,7 @@ body:has(#attMenu:not(.hide)) #trPill{display:none}
 <div id="settings" class="hide">
   <div class="ch"><button class="ib" id="closeSet" aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 data-i="settings"></h3></div>
   <div class="pane">
-    <div class="pcard"><label class="avwrap"><div class="av" id="sav"></div><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="avIn" accept="image/*" hidden></label><div><input id="nameIn" class="nin" data-p="name" autocomplete="name" maxlength="40"><p id="sid"></p></div><button class="sgo" id="saveProf" data-i="save"></button></div>
+    <div class="pcard hide"><label class="avwrap"><div class="av" id="sav"></div><span class="cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" id="avIn" accept="image/*" hidden></label><div><input id="nameIn" class="nin" data-p="name" autocomplete="name" maxlength="40"><p id="sid"></p></div><button class="sgo" id="saveProf" data-i="save"></button></div>
     <div class="sec" data-i="appearance"></div>
     <div class="lst">
       <div class="sr"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18z" fill="currentColor" stroke="none"/></svg></span><span><b data-i="thmT"></b></span><div class="seg2" id="themeSeg"><button class="opt" data-v="light"><span data-i="light"></span></button><button class="opt" data-v="dark"><span data-i="dark"></span></button></div></div>
@@ -589,6 +619,8 @@ Object.assign(T.bn,{tAcct:'অ্যাকাউন্ট',acctT:'অ্যা�
 Object.assign(T.en,{tAcct:'Account',acctT:'Account',acEdit:'Edit profile'});
 Object.assign(T.bn,{bgT:'ব্যাকগ্রাউন্ড নকশা',bg_tri:'ত্রিভুজ',bg_city:'শহর',bg_callig:'ক্যালিগ্রাফি',bg_none:'সাদামাটা'});
 Object.assign(T.en,{bgT:'Background design',bg_tri:'Triangles',bg_city:'City',bg_callig:'Calligraphy',bg_none:'Plain'});
+Object.assign(T.bn,{acPhoto:'ছবি দিন',acInfo:'ইনফো এডিট',acSet:'সেটিংস',acOnline:'অনলাইন'});
+Object.assign(T.en,{acPhoto:'Set Photo',acInfo:'Edit Info',acSet:'Settings',acOnline:'online'});
 let lang=localStorage.kcLang||'bn',theme=localStorage.kcTheme||'light';
 const t=k=>T[lang][k]||k;
 function applyUI(){
@@ -775,7 +807,7 @@ function prev(k,u){const m=lastMsg[k];return m?(m.mine?'✓ ':'')+m.text:status(
 function avStyle(photo,id){return photo?'background:url('+photo+') center/cover no-repeat':'background:'+gradFor(id)}
 function avTxt(photo,name){return photo?'':esc(ini(name))}
 function paintMe(){$('#sav').textContent=me.photo?'':ini(me.name);$('#sav').style.cssText=avStyle(me.photo,me.uid);
-  try{const st=avStyle(me.photo,me.uid),tx=me.photo?'':ini(me.name);['acAv','peAv','navAv'].forEach(id=>{const e=$('#'+id);if(e){e.textContent=tx;e.style.cssText=st}});$('#acName').textContent=me.name;$('#acMail').textContent=$('#sid').textContent}catch(e){}}
+  try{const st=avStyle(me.photo,me.uid),tx=me.photo?'':ini(me.name);['peAv','navAv'].forEach(id=>{const e=$('#'+id);if(e){e.textContent=tx;e.style.cssText=st}});const hh=$('#ahero');if(hh)hh.style.cssText=st;const ha=$('#acAv');if(ha)ha.textContent=tx;$('#acName').textContent=me.name;$('#acMail').textContent=$('#sid').textContent}catch(e){}}
 function imgToData(file,max,q,square){return new Promise((res,rej)=>{
   const im=new Image(),u=URL.createObjectURL(file);
   im.onload=()=>{let sw=im.width,sh=im.height,sx=0,sy=0;
@@ -1522,7 +1554,7 @@ $('#mmInfo').onclick=()=>{const c=mctx;closeMenu();if(!c)return;const m=c.m,mine
 $('#navAcct').onclick=()=>{renderAccts();paintMe();$('#acct').classList.remove('hide')};
 $('#closeAcct').onclick=()=>$('#acct').classList.add('hide');
 const openPE=()=>{$('#peName').value=me.name||'';paintMe();$('#pe').classList.remove('hide')};
-$('#acctEdit').onclick=openPE;$('#acEdit2').onclick=openPE;
+$('#acEdit2').onclick=openPE;$('#acPhoto').onclick=()=>$('#avIn').click();$('#acSet').onclick=()=>$('#openSet').click();
 $('#pe').onclick=e=>{if(e.target.id==='pe')$('#pe').classList.add('hide')};
 $('#peAvBtn').onclick=()=>$('#avIn').click();
 $('#peSave').onclick=()=>{$('#nameIn').value=$('#peName').value;$('#saveProf').click();$('#pe').classList.add('hide')};
