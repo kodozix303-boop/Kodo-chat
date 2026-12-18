@@ -403,6 +403,19 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 .bbt .b::after{right:6px}
 .bbt.bbp .b{background:#2f6bff;border-color:transparent}
 .bbt span{font-size:12.5px;font-weight:600}
+/* ---- slim nav with sliding indicator ---- */
+:root{--navA:#6366f1;--navB:#8b5cf6}
+.tabs{position:relative;--i:0;gap:0;margin:2px 14px calc(10px + env(safe-area-inset-bottom,0px));padding:3px;border-radius:22px}
+.tabs::before{content:'';position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/4);border-radius:19px;background:linear-gradient(135deg,var(--navA),var(--navB));box-shadow:0 4px 12px #6366f155;transform:translateX(calc(var(--i)*100%));transition:transform .42s cubic-bezier(.34,1.25,.5,1)}
+.tabs button{z-index:1;gap:1px;padding:5px 2px;font-size:10.5px;font-weight:600;border-radius:19px;background:none;transition:color .25s}
+.tabs button.on{background:none;box-shadow:none;color:#fff}
+.tabs button svg{width:19px;height:19px;stroke-width:1.7;transition:transform .35s cubic-bezier(.34,1.5,.5,1)}
+.tabs button.on svg{transform:translateY(-1px) scale(1.08)}
+.tabs .navav{width:20px;height:20px;font-size:10px}
+.tabs .nb{top:2px}
+/* ---- swipe to reply ---- */
+.b{touch-action:pan-y}
+.b.swp::before{content:'↩';position:absolute;left:-38px;top:50%;margin-top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(127,127,127,.22);color:inherit;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:var(--sp,0);transform:scale(calc(.5 + var(--sp,0)*.5))}
 </style>
 </head>
 <body>
@@ -944,7 +957,7 @@ $('#saveProf').onclick=async()=>{const n=$('#nameIn').value.trim();if(!n)return 
 const tshort=ts=>{const d=new Date(ts);return d.toDateString()===new Date().toDateString()?fmt(ts):d.toLocaleDateString([],{day:'numeric',month:'short'})};
 const durF=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' '+t('sec');
 function tab(n){curTab=n;['Home','Calls','Groups'].forEach(x=>$('#v'+x).classList.toggle('hide',x.toLowerCase()!==n));
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));document.querySelector('.tabs').style.setProperty('--i',Math.max(0,['home','calls','groups'].indexOf(n)));
   if(n==='calls'){renderCalls();localStorage.kcCallSeen=Date.now()}
   if(n==='groups')renderGroups();updBadges()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
@@ -1135,6 +1148,16 @@ function bindMenu(d,m,key,my,gid){
   d.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)clearTimeout(tm)},{passive:true});
   ['touchend','touchcancel'].forEach(x=>d.addEventListener(x,()=>clearTimeout(tm)));
   d.addEventListener('contextmenu',e=>{e.preventDefault();open()});
+  /* swipe right to reply */
+  let wx=0,wy=0,wd=0,wOn=false,wLock=0;
+  d.addEventListener('touchstart',e=>{const p=e.touches[0];wx=p.clientX;wy=p.clientY;wd=0;wOn=false;wLock=0;d.style.transition='none'},{passive:true});
+  d.addEventListener('touchmove',e=>{if(m.deleted)return;const p=e.touches[0],dx=p.clientX-wx,dy=p.clientY-wy;
+    if(!wLock){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){wLock=2;return}if(dx>10&&dx>Math.abs(dy)*1.4)wLock=1;else return}
+    if(wLock!==1)return;clearTimeout(tm);wd=Math.max(0,Math.min(dx,120));
+    const x=wd<60?wd:60+(wd-60)*.25;d.classList.add('swp');d.style.transform='translateX('+x+'px)';d.style.setProperty('--sp',Math.min(1,wd/60));
+    if(wd>=60&&!wOn){wOn=true;if(navigator.vibrate)navigator.vibrate(12)}else if(wd<60)wOn=false},{passive:true});
+  const wEnd=()=>{if(wLock===1){d.style.transition='transform .3s cubic-bezier(.34,1.3,.5,1)';d.style.transform='';if(wd>=60)startReply(m);setTimeout(()=>{d.classList.remove('swp');d.style.removeProperty('--sp');d.style.transition=''},320)}wLock=0;wd=0};
+  d.addEventListener('touchend',wEnd);d.addEventListener('touchcancel',wEnd);
   const mb=d.querySelector('.mb');if(mb)mb.onclick=e=>{e.stopPropagation();open()}}
 function openMenu(m,key,my,gid){
   mctx={m:m,key:key,my:my,gid:gid};const mine=m.from===me.uid;
@@ -1308,9 +1331,10 @@ $('#mi').addEventListener('input',()=>{saveDraft();if(cur&&!curO){setTyping(cur)
 function clearReply(){replyTo=null;$('#rpBar').classList.add('hide')}
 function rpObj(){if(!replyTo)return{};const r={rp:{n:replyTo.n,t:String(replyTo.t).slice(0,120)}};clearReply();return r}
 $('#rpX').onclick=clearReply;
-$('#mmReply').onclick=()=>{const c=mctx;closeMenu();if(!c||c.m.deleted)return;
-  replyTo={n:c.m.from===me.uid?me.name:((users[c.m.from]||{}).name||''),t:c.m.text||(c.m.kind==='image'?t('photoMsg'):''+(c.m.name||''))};
-  $('#rpTxt').textContent='↩ '+replyTo.n+': '+replyTo.t;$('#rpBar').classList.remove('hide');$('#mi').focus()};
+function startReply(m){if(!m||m.deleted)return;
+  replyTo={n:m.from===me.uid?me.name:((users[m.from]||{}).name||''),t:m.text||(m.kind==='image'?t('photoMsg'):''+(m.name||''))};
+  $('#rpTxt').textContent='↩ '+replyTo.n+': '+replyTo.t;$('#rpBar').classList.remove('hide');$('#mi').focus()}
+$('#mmReply').onclick=()=>{const c=mctx;closeMenu();if(c)startReply(c.m)};
 const mk=()=>cur||curG,hasF=(f,k)=>!!(myData[f]&&myData[f][k]);
 $('#moreBtn').onclick=()=>{const k=mk();if(!k)return;
   $('#cmPin span').textContent=t(hasF('pins',k)?'unpin':'pinChat');$('#cmMute span').textContent=t(hasF('muted',k)?'unmute':'mute');
