@@ -416,6 +416,22 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 /* ---- swipe to reply ---- */
 .b{touch-action:pan-y}
 .b.swp::before{content:'↩';position:absolute;left:-38px;top:50%;margin-top:-15px;width:30px;height:30px;border-radius:50%;background:rgba(127,127,127,.22);color:inherit;display:flex;align-items:center;justify-content:center;font-size:16px;opacity:var(--sp,0);transform:scale(calc(.5 + var(--sp,0)*.5))}
+/* ---- anonymous mode + profile card ---- */
+.uc{text-align:center;padding:26px 20px 22px}
+.ucav{width:128px;height:128px;margin:0 auto 12px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#2fe0c8,#6366f1);box-shadow:0 10px 26px #6366f140}
+.uc .av{width:100%!important;height:100%!important;font-size:44px;border:4px solid var(--card,#fff);box-sizing:border-box}
+.uc h2{margin:0;font-size:21px;font-weight:800}
+.ucst{margin:4px 0 14px;font-size:13px;color:var(--mu)}
+.ucrow{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;background:rgba(127,127,127,.1);margin-bottom:14px}
+.ucrow>span:nth-child(2){flex:1;min-width:0}
+.ucrow small{display:block;font-size:11.5px;color:var(--mu)}
+.ucrow b{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ucic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(99,102,241,.15);color:#6366f1}
+.ucrow svg,.ucic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ucrow button{background:none;border:0;color:var(--mu);padding:6px}
+.ucanon{padding:12px 14px;border-radius:16px;background:rgba(99,102,241,.12);margin-bottom:14px;color:inherit}
+.ucanon b{display:block;font-size:14px}.ucanon small{display:block;margin-top:3px;font-size:12px;color:var(--mu)}
+.ucgo{width:100%;padding:13px;border:0;border-radius:16px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--navA),var(--navB))}
 </style>
 </head>
 <body>
@@ -538,6 +554,7 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
     <div class="lst">
       <button class="sr" id="lockBtn"><span class="ti"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span><span><b data-i="appLock"></b><small id="lockSub"></small></span><span class="sw" id="lockSw"></span></button>
       <button class="sr" id="hidBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.5 9.5 0 0121 12a13 13 0 01-3 3.9M6.4 6.5A13 13 0 003 12s3.5 6 9 6a9 9 0 003.4-.7"/></svg></span><span><b data-i="hiddenChats"></b><small data-i="hiddenSub"></small></span></button>
+      <button class="sr" id="anBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M4 11c0-4.4 3.6-8 8-8s8 3.6 8 8v9l-3-2-2.5 2-2.5-2-2.5 2-2.5-2-3 2z"/><circle cx="9" cy="11" r="1.2"/><circle cx="15" cy="11" r="1.2"/></svg></span><span><b data-i="anonT"></b><small id="anSub"></small></span><span class="sw" id="anSw"></span></button>
       <button class="sr" id="hsBtn"><span class="ti"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b data-i="lastSeenT"></b><small id="hsSub"></small></span><span class="sw" id="hsSw"></span></button>
     </div>
     <div class="grp row"><div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b data-i="privacy"></b><p data-i="privTxt"></p></div></div>
@@ -562,6 +579,7 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 <div id="qrm" class="sheet hide"><div class="box" style="text-align:center"><h2 data-i="myQr"></h2><div id="qrbox"></div><p class="s" data-i="qrHint" style="margin:0 0 10px"></p><div style="display:flex;gap:8px"><button class="btn gbtn" id="qrCopy" data-i="copyLink"></button><button class="btn gbtn" id="qrShare" data-i="shareLink"></button></div><button class="btn" id="qrScan" data-i="scanQr" style="margin-top:8px"></button><button class="link" id="qrClose" data-i="close" style="width:100%"></button></div></div>
 <div id="scan" class="hide"><video id="scv" playsinline muted></video><button id="scClose" aria-label="close">✕</button></div>
 <div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button><button id="mmInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="infoT"></span></button></div></div></div>
+<div id="ucs" class="sheet hide"><div class="box uc"><div class="ucav"><div class="av" id="ucAv"></div></div><h2 id="ucName"></h2><p class="ucst" id="ucSt"></p><div class="ucanon hide" id="ucAnon"><b data-i="ucHidden"></b><small data-i="ucHiddenSub"></small></div><div class="ucrow hide" id="ucRow"><span class="ucic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><small data-i="ucMail"></small><b id="ucMail"></b></span><button id="ucCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div><button class="ucgo" id="ucGo" data-i="ucMsg"></button></div></div>
 <div id="bbs" class="sheet hide"><div class="box" style="padding:0"><div class="bbhd"><button id="bbCancel"></button><span id="bbTitle"></span><button id="bbSave"></button></div><div class="bbpv"><div class="b me" id="bbPv"></div></div><div class="bbnote" id="bbNote"></div><div class="bbg" id="bbGrid"></div></div></div>
 <div id="cm" class="sheet hide"><div class="box"><div class="mact"><button id="cmBub"><span data-i="chatBubble"></span></button><button id="cmWp"><span data-i="wallpaper"></span></button><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmLoc"><span data-i="locShare"></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmPin"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
 <div id="fw" class="sheet hide"><div class="box" style="padding:14px;max-height:70vh;overflow:auto"><h3 data-i="fwdTo" style="margin-bottom:8px"></h3><div id="fwList"></div></div></div>
@@ -648,8 +666,8 @@ Object.assign(T.bn,{fwd:'ফরওয়ার্ড করা',fwdTo:'কাক
 Object.assign(T.en,{fwd:'Forwarded',fwdTo:'Forward to…',fwdDone:'Forwarded'});
 Object.assign(T.bn,{star:'স্টার দিন',unstar:'স্টার সরান',starred:'স্টার করা হয়েছে',unstarred:'স্টার সরানো হয়েছে',starList:'স্টার করা মেসেজ',savedMsg:'সেভড মেসেজ (নিজের নোট)',savedPh:'নোট লিখুন…',addB:'যোগ',none:'কিছু নেই',wallpaper:'চ্যাট ওয়ালপেপার',poll:'পোল তৈরি করুন',pollQ:'প্রশ্ন লিখুন',pollO:'অপশনগুলো কমা (,) দিয়ে লিখুন (২-৬টি)',pollMin:'কমপক্ষে ২টি অপশন দিন'});
 Object.assign(T.en,{star:'Star',unstar:'Unstar',starred:'Starred',unstarred:'Unstarred',starList:'Starred messages',savedMsg:'Saved messages (my notes)',savedPh:'Write a note…',addB:'Add',none:'Nothing here',wallpaper:'Chat wallpaper',poll:'Create poll',pollQ:'Enter the question',pollO:'Enter options separated by commas (2-6)',pollMin:'Add at least 2 options'});
-Object.assign(T.bn,{chatBubble:'চ্যাট বাবল',bubTitle:'বাবল স্টাইল বাছুন',bubCancel:'বাতিল',bubSave:'সেভ',bubNote:'বাবলটা আপনার পাঠানো সব মেসেজে লাগবে। শুধু সেভ করার পরের মেসেজে বদলাবে।',bubPrev:'এভাবেই আপনার মেসেজ দেখাবে 🐧',bubDefault:'ডিফল্ট',bubSaved:'বাবল স্টাইল সেভ হয়েছে'});
-Object.assign(T.en,{chatBubble:'Chat bubble',bubTitle:'Select bubble style',bubCancel:'Cancel',bubSave:'Save',bubNote:'The bubble applies to all chats you send. It only affects messages sent after saving.',bubPrev:'This is how your messages will look 🐧',bubDefault:'Default',bubSaved:'Bubble style saved'});
+Object.assign(T.bn,{anonT:'গোপন মোড',anonOn:'চালু: অন্যরা আপনার নাম, ছবি ও ইমেইল দেখতে পাবে না',anonOff:'বন্ধ: অন্যরা আপনার প্রোফাইল দেখতে পারে',anonConfirm:'গোপন মোড চালু করবেন? অন্যরা আপনার আসল নাম, ছবি ও ইমেইল দেখতে পাবে না, শুধু একটা গোপন নাম আর ছবি দেখবে।',ucMsg:'মেসেজ করুন',ucMail:'ইমেইল / ফোন',ucHidden:'🕶 পরিচয় গোপন',ucHiddenSub:'এই ইউজার নিজের নাম, ছবি ও ইমেইল গোপন রেখেছে',ucCopied:'কপি হয়েছে',chatBubble:'চ্যাট বাবল',bubTitle:'বাবল স্টাইল বাছুন',bubCancel:'বাতিল',bubSave:'সেভ',bubNote:'বাবলটা আপনার পাঠানো সব মেসেজে লাগবে। শুধু সেভ করার পরের মেসেজে বদলাবে।',bubPrev:'এভাবেই আপনার মেসেজ দেখাবে 🐧',bubDefault:'ডিফল্ট',bubSaved:'বাবল স্টাইল সেভ হয়েছে'});
+Object.assign(T.en,{anonT:'Anonymous mode',anonOn:'On: others cannot see your name, photo or email',anonOff:'Off: others can see your profile',anonConfirm:'Turn on anonymous mode? Others will not see your real name, photo or email, only a secret name and picture.',ucMsg:'Send message',ucMail:'Email / phone',ucHidden:'🕶 Identity hidden',ucHiddenSub:'This user keeps their name, photo and email private',ucCopied:'Copied',chatBubble:'Chat bubble',bubTitle:'Select bubble style',bubCancel:'Cancel',bubSave:'Save',bubNote:'The bubble applies to all chats you send. It only affects messages sent after saving.',bubPrev:'This is how your messages will look 🐧',bubDefault:'Default',bubSaved:'Bubble style saved'});
 Object.assign(T.bn,{trans:'অনুবাদ করুন',expChat:'চ্যাট এক্সপোর্ট (ফাইল)',expEmpty:'এক্সপোর্ট করার মতো মেসেজ নেই'});
 Object.assign(T.en,{trans:'Translate',expChat:'Export chat (file)',expEmpty:'No messages to export'});
 Object.assign(T.bn,{secPers:'পার্সোনালাইজেশন',secPriv:'প্রাইভেসি',wpSub:'পছন্দের রঙ বেছে নিন',hiddenChats:'লুকানো চ্যাট',hiddenSub:'খুলতে ট্যাপ করুন, ✕ দিলে আবার তালিকায় আসবে',lastSeenT:'Last seen লুকান',hideChat:'চ্যাট লুকান',unhideChat:'চ্যাট আবার দেখান',chatHidden:'চ্যাট লুকানো হয়েছে (সেটিংস → লুকানো চ্যাট)',chatUnhidden:'চ্যাট আবার দেখানো হচ্ছে'});
@@ -813,10 +831,10 @@ function startPresence(){
 function watchUser(id){
   if(!id||id===me.uid||watched[id])return;
   watched[id]=db.ref('users/'+id);
-  watched[id].on('value',s=>{if(s.exists())users[id]=s.val();renderList();renderGroups();renderCalls();if(cur===id||curG)renderHeader()},dbErr);
+  watched[id].on('value',s=>{if(s.exists())users[id]=maskU(s.val(),id);renderList();renderGroups();renderCalls();if(cur===id||curG)renderHeader()},dbErr);
 }
 function startData(){
-  db.ref('users/'+me.uid).off();db.ref('users/'+me.uid).on('value',s=>{myData=s.val()||{};paintHs();renderList()},dbErr);
+  db.ref('users/'+me.uid).off();db.ref('users/'+me.uid).on('value',s=>{myData=s.val()||{};paintHs();syncContact();renderList()},dbErr);
   db.ref('users/'+me.uid+'/typing').onDisconnect().remove();
   db.ref('contacts/'+me.uid).on('value',s=>{contacts=s.val()||{};Object.keys(contacts).forEach(watchUser);renderList()},dbErr);
   db.ref('unread/'+me.uid).on('value',s=>{unread=s.val()||{};markDelivered();if(cur&&unread[cur])db.ref('unread/'+me.uid+'/'+cur).remove();renderList()},dbErr);
@@ -847,7 +865,7 @@ function _renderList(){
       d.className='u'+(curO?' on':'');
       d.innerHTML='<div class="av" style="'+avStyle(ph,'official')+'">'+(ph?'':'K')+'</div><div class="m"><div class="n">'+esc(OFF_NAME)+VB+'</div><div class="st">'+esc(pv)+'</div></div><div class="r"><div class="tt">'+(ann&&ann.ts?tshort(ann.ts):'')+'</div>'+dot+'</div>';
       d.onclick=openOfficial;L.appendChild(d);return}
-    const u=users[k];d.className='u'+(k===cur?' on':'');
+    const u=users[k];d.dataset.k=k;d.className='u'+(k===cur?' on':'');
     const c=unread[k]?Object.keys(unread[k]).length:0,n=c>0&&k!==cur?'<span class="badge">'+c+'</span>':'';
     d.innerHTML='<div class="av" style="'+avStyle(u.photo,k)+'">'+avTxt(u.photo,u.name)+'<span class="dot'+(u.online?' on':'')+'"></span></div><div class="m"><div class="n">'+esc(dn(k,u.name))+(pinN(k)?'<svg class="pn" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/></svg>':'')+'</div><div class="st">'+esc(prev(k,u))+'</div></div><div class="r"><div class="tt">'+(lastMsg[k]?tshort(lastMsg[k].ts):'')+'</div>'+n+'</div>';
     d.onclick=()=>openChat(k);attachLP(d,()=>openRowMenu(k,false));L.appendChild(d)});
@@ -864,7 +882,7 @@ async function doSearch(){
     if(!uid){R.innerHTML=nf;return}
     if(uid===me.uid){R.innerHTML='<div class="empty">'+t('itsYou')+'</div>';return}
     const us=await db.ref('users/'+uid).get();if($('#q').value.trim()!==v)return;if(!us.exists()){R.innerHTML=nf;return}
-    users[uid]=us.val();watchUser(uid);
+    users[uid]=maskU(us.val(),uid);watchUser(uid);
     R.innerHTML='<div class="rc"><div class="av" style="'+avStyle(users[uid].photo,uid)+'">'+avTxt(users[uid].photo,users[uid].name)+'</div><div class="m"><div class="n">'+esc(users[uid].name||'')+'</div></div><button id="startBtn">'+t('startChat')+'</button></div>';
     $('#startBtn').onclick=()=>{db.ref('contacts/'+me.uid+'/'+uid).set(true).catch(dbErr);R.innerHTML='';$('#q').value='';openChat(uid)};
   }catch(e){R.innerHTML='';dbErr(e)}
@@ -1133,7 +1151,7 @@ $('#scClose').onclick=stopScan;
 async function addByUid(uid){
   if(!uid||uid===me.uid)return;
   try{const s=await db.ref('users/'+uid).get();if(!s.exists())return toast(t('notFound'));
-    users[uid]=s.val();watchUser(uid);await db.ref('contacts/'+me.uid+'/'+uid).set(true);toast(t('added'));tab('home');openChat(uid)}catch(e){dbErr(e)}}
+    users[uid]=maskU(s.val(),uid);watchUser(uid);await db.ref('contacts/'+me.uid+'/'+uid).set(true);toast(t('added'));tab('home');openChat(uid)}catch(e){dbErr(e)}}
 async function handlePending(){const p=localStorage.kcAdd;if(p){localStorage.removeItem('kcAdd');await addByUid(p)}}
 /* ---------- message menu: react, edit, delete ---------- */
 const EMO=['👍','❤️','😂','😮','😢','🙏','🔥','🎉','😍','😘','😎','🤔','😡','🥳','👏','💯','✅','❌','👀','🤝','😅','🤣','😭','🥺','😴','🤗','🙌','💪','👌','🤩','😇','😉','🙄','😬','🤯','😱','💔','💖','🌹','⭐','🎂','🎁','☕','🍕','⚽','🚀','💡','📌'];
@@ -1362,6 +1380,32 @@ $('#bbSave').onclick=()=>{const v={id:bbSel,since:Date.now()};
   try{localStorage['kcBub_'+me.uid]=JSON.stringify(v)}catch(e){}
   try{db.ref('users/'+me.uid+'/bub').set(v).catch(()=>{})}catch(e){}
   $('#bbs').classList.add('hide');toast(t('bubSaved'))};
+/* ---------- anonymous mode + profile card ---------- */
+const ANON_PHOTO='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#312e81'/><circle cx='50' cy='38' r='17' fill='#c7d2fe'/><path d='M16 100c2-24 16-34 34-34s32 10 34 34z' fill='#c7d2fe'/><rect x='36' y='33' width='28' height='8' rx='4' fill='#1e1b4b'/></svg>").replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29');
+function aliasOf(uid){let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;
+  const A=['Secret','Silent','Shadow','Hidden','Mystic','Moon','Frost','Misty'],B=['Penguin','Fox','Owl','Panda','Wolf','Koala'];
+  return A[h%A.length]+' '+B[(h>>3)%B.length]+' '+(100+h%900)}
+function maskU(v,id){if(!v||!v.anon)return v;return Object.assign({},v,{name:aliasOf(id||''),photo:ANON_PHOTO,contact:'',_anon:true})}
+const myContact=()=>{const u=auth.currentUser||{};return u.email||u.phoneNumber||''};
+function syncContact(){try{const c=myContact();if(!me)return;
+  if(myData.anon){if(myData.contact)db.ref('users/'+me.uid+'/contact').set(null).catch(()=>{})}
+  else if(c&&myData.contact!==c)db.ref('users/'+me.uid+'/contact').set(c).catch(()=>{})}catch(e){}}
+$('#anBtn').onclick=()=>{if(!myData.anon&&!confirm(t('anonConfirm')))return;
+  const up=myData.anon?{anon:null,contact:myContact()||null}:{anon:true,contact:null};
+  db.ref('users/'+me.uid).update(up).catch(dbErr)};
+function paintAnon(){$('#anSw').classList.toggle('on',!!myData.anon);$('#anSub').textContent=t(myData.anon?'anonOn':'anonOff')}
+let ucUid=null;
+function openUCard(k){const u=users[k];if(!u||k===me.uid)return;ucUid=k;
+  $('#ucAv').style.cssText=avStyle(u.photo,k);$('#ucAv').innerHTML=avTxt(u.photo,u.name);
+  $('#ucName').textContent=dn(k,u.name);$('#ucSt').textContent=status(u);
+  $('#ucAnon').classList.toggle('hide',!u._anon);
+  const c=u._anon?'':(u.contact||'');$('#ucRow').classList.toggle('hide',!c);$('#ucMail').textContent=c;
+  $('#ucs').classList.remove('hide')}
+$('#ucs').onclick=e=>{if(e.target.id==='ucs')$('#ucs').classList.add('hide')};
+$('#ucGo').onclick=()=>{$('#ucs').classList.add('hide');if(ucUid&&ucUid!==cur)openChat(ucUid)};
+$('#ucCopy').onclick=()=>{const v=$('#ucMail').textContent;try{navigator.clipboard.writeText(v)}catch(e){}toast(t('ucCopied'))};
+$('#list').addEventListener('click',e=>{const a=e.target.closest('.av'),r=a&&a.closest('.u[data-k]');if(r){e.stopPropagation();openUCard(r.dataset.k)}},true);
+$('#cav').addEventListener('click',e=>{if(cur&&!curG&&!curO){e.stopPropagation();e.stopImmediatePropagation();openUCard(cur)}},true);
 $('#cmPin').onclick=()=>tog('pins',cur);$('#cmMute').onclick=()=>tog('muted',mk());
 $('#cmBlock').onclick=()=>{if(!hasF('blocked',cur)&&!confirm(t('confirmBlock')))return;tog('blocked',cur)};
 $('#cmRep').onclick=()=>{$('#cm').classList.add('hide');if(!confirm(t('confirmReport')))return;db.ref('reports').push({by:me.uid,target:cur,ts:firebase.database.ServerValue.TIMESTAMP}).then(()=>toast(t('reported'))).catch(dbErr)};
@@ -1448,7 +1492,7 @@ function buildWp(){const G=$('#wpG'),v=wpTarget?(wpMap()[wpTarget]||''):curWp();
 $('#cmWp').onclick=()=>{const k=wpKey();if(!k)return;$('#cm').classList.add('hide');wpTarget=k;$('#wpT').textContent=t('wallpaper')+' · '+t('wpThisChat');buildWp();$('#wps').classList.remove('hide')};
 $('#wpBtn').onclick=()=>{wpTarget=null;$('#wpT').textContent=t('wallpaper');buildWp();$('#wps').classList.remove('hide')};
 $('#wps').onclick=e=>{if(e.target.id==='wps')$('#wps').classList.add('hide')};applyWp();
-function paintHs(){$('#hsSw').classList.toggle('on',!!myData.hideSeen);$('#hsSub').textContent=t(myData.hideSeen?'hsOn':'hsOff')}
+function paintHs(){paintAnon();$('#hsSw').classList.toggle('on',!!myData.hideSeen);$('#hsSub').textContent=t(myData.hideSeen?'hsOn':'hsOff')}
 /* ---------- typing indicator colour (this device only) ---------- */
 const TYC=['#16c8a0','#1d9bf0','#8b5cf6','#ec4899','#f97316','#ef4444','#eab308','#64748b'];
 const curTyC=()=>localStorage.kcTyC||TYC[0];
