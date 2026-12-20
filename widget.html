@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chat</title>
+<style>
+:root{--a:#14b88f;--b:#6366f1;--bg:#f4f6f8;--c:#fff;--t:#14202b;--m:#6b7885;--r:#e6eaee}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1317;--c:#172027;--t:#e8eef2;--m:#8a98a4;--r:#243038}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--t)}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;background:var(--bg)}
+header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.av{width:40px;height:40px;border-radius:50%;background:#ffffff30;display:flex;align-items:center;justify-content:center;font-weight:800}
+header div{flex:1;min-width:0}header b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{opacity:.85;font-size:12px}
+header button{border:0;border-radius:14px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;color:#fff;background:#ffffff2e;cursor:pointer}
+header .x{padding:8px 11px;font-size:16px}
+#nm{padding:8px 14px;background:var(--c);border-bottom:1px solid var(--r)}#nm input{width:100%;border:0;background:transparent;color:var(--t);font:inherit;font-size:13.5px;outline:0}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:9px 13px;border-radius:18px;white-space:pre-wrap;word-break:break-word;background:var(--c);border-bottom-left-radius:6px;align-self:flex-start;box-shadow:0 1px 2px #0001}
+.m.me{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border-radius:18px 18px 6px 18px}
+.m small{display:block;margin-top:3px;font-size:10.5px;opacity:.65;text-align:right}
+.m button{display:block;margin-top:8px;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;background:#ffffff33;color:inherit;cursor:pointer}
+.hi{margin:auto;text-align:center;color:var(--m);max-width:260px}.hi i{font-size:42px;display:block;font-style:normal}
+form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--c);border-top:1px solid var(--r)}
+form input{flex:1;border:0;border-radius:22px;padding:12px 16px;background:var(--bg);color:var(--t);font:inherit;outline:0;min-width:0}
+form button{width:46px;border:0;border-radius:50%;color:#fff;font-size:18px;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b))}
+#ov{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}#ov.on{display:flex}
+#sh{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:var(--c);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#sh h3{margin:0 0 12px;font-size:18px}#sh label{display:block;font-size:12px;color:var(--m);margin:10px 0 4px}
+#sh input,#sh textarea{width:100%;border:1px solid var(--r);border-radius:14px;padding:11px 13px;background:var(--bg);color:var(--t);font:inherit;outline:0}
+.pm{display:flex;gap:8px}.pm label{flex:1;margin:0;text-align:center;border:1px solid var(--r);border-radius:14px;padding:10px;font-size:14px;color:var(--t);cursor:pointer}
+.pm input{display:none;width:auto}.pm label.on{border-color:var(--a);background:#14b88f1f;font-weight:700}
+.pay{margin-top:10px;padding:10px 13px;border-radius:14px;background:#6366f11a;font-size:13.5px}.pay b{font-size:15px}
+.row{display:flex;gap:8px;margin-top:16px}.row button{flex:1;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;cursor:pointer;color:var(--t);background:var(--bg)}
+.row .go{color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+#tt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 14px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20}#tt.on{opacity:1}
+</style></head><body>
+<div id="app">
+ <header><div class="av" id="hav">S</div><div><b id="hn"></b><small id="hs">Connecting…</small></div>
+  <button id="ob">🛒 Order</button><button class="x" id="cl" style="display:none">✕</button></header>
+ <div id="nm"><input id="gn" maxlength="30" placeholder="Your name (optional)"></div>
+ <div id="msgs"><div class="hi" id="hi"><i>👋</i>Hi! Ask us anything or tap <b>Order</b> to place an order.</div></div>
+ <form id="f" autocomplete="off"><input id="mi" maxlength="2000" placeholder="Type a message…"><button aria-label="Send">➤</button></form>
+</div>
+<div id="ov"><div id="sh"></div></div><div id="tt"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const $=s=>document.querySelector(s),P=new URLSearchParams(location.search);
+const SITE=P.get('siteId'),SHOP=P.get('name')||'Support',PAY=P.get('pay')||'',EMB=P.get('embed')==='1'||self!==top;
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=$('#tt');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+$('#hn').textContent=SHOP;$('#hav').textContent=SHOP.trim().charAt(0).toUpperCase()||'S';document.title=SHOP+' – Chat';
+if(EMB){$('#cl').style.display='';$('#cl').onclick=()=>parent.postMessage({kodochat:'close'},'*')}
+$('#gn').value=localStorage.kcGuestName||'';$('#gn').onchange=()=>{localStorage.kcGuestName=$('#gn').value.trim()};
+/* Separate named Firebase app: never touches an owner's Google login on the same domain */
+const app=firebase.initializeApp({apiKey:"AIzaSyCOQ6kKEr623ODZ-9BLd9Xuvg1BeZbb414",authDomain:"kodozix-chat.firebaseapp.com",databaseURL:"https://kodozix-chat-default-rtdb.firebaseio.com",projectId:"kodozix-chat",storageBucket:"kodozix-chat.firebasestorage.app",messagingSenderId:"133794539884",appId:"1:133794539884:web:32627cdf041563ec6cab49"},'widget');
+const auth=app.auth(),db=app.database();let G=null,BASE=null,last=0;const seen={};
+if(!SITE){$('#hs').textContent='Invalid chat link';$('#f').style.display='none';$('#ob').style.display='none'}
+else auth.onAuthStateChanged(u=>{if(u)init(u.uid);else auth.signInAnonymously().catch(e=>{$('#hs').textContent='Cannot connect';console.error(e)})});
+function init(uid){if(G)return;G=uid;BASE='widgetChats/'+SITE+'/'+uid;$('#hs').textContent='Online';
+  db.ref(BASE+'/messages').limitToLast(200).on('child_added',s=>add(s.key,s.val()),e=>{$('#hs').textContent='No access';console.error(e)})}
+const fmt=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+function add(k,m){if(seen[k]||!m)return;seen[k]=1;$('#hi')&&$('#hi').remove();
+  const d=document.createElement('div'),me=m.from===G;d.className='m'+(me?' me':'');
+  d.innerHTML=esc(m.text)+(m.order?'<button>📄 Receipt (PDF)</button>':'')+'<small>'+fmt(m.ts)+'</small>';
+  if(m.order)d.querySelector('button').onclick=()=>receipt(m.order);
+  const B=$('#msgs'),n=B.scrollHeight-B.scrollTop-B.clientHeight<120;B.appendChild(d);if(n||me)B.scrollTop=B.scrollHeight;
+  if(!me&&m.ts>last&&document.hidden)document.title='🔔 '+SHOP;last=Math.max(last,m.ts)}
+async function send(text,order){if(!G||!text)return false;if(Date.now()-(send.t||0)<700){toast('Slow down a little');return false}send.t=Date.now();
+  const m={from:G,text:text.slice(0,2000),ts:Date.now()};if(order)m.order=order;
+  try{await db.ref(BASE+'/messages').push(m);db.ref(BASE+'/meta').update({name:localStorage.kcGuestName||(order&&order.name)||'',last:text.slice(0,80),ts:m.ts}).catch(()=>{});return true}
+  catch(e){toast('Could not send. Check your connection.');return false}}
+$('#f').onsubmit=async e=>{e.preventDefault();const v=$('#mi').value.trim();if(!v)return;$('#mi').value='';if(!await send(v))$('#mi').value=v};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=SHOP+' – Chat'});
+/* ---------- order + PDF receipt ---------- */
+const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function pdfFrom(el,fn){if(!window.html2canvas)await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const c=await html2canvas(el,{scale:2,backgroundColor:'#fff'}),Pd=new jspdf.jsPDF('p','mm','a4'),W=210,ph=Math.floor(c.width*297/W);
+  for(let y=0,i=0;y<c.height;y+=ph,i++){const h=Math.min(ph,c.height-y),s=document.createElement('canvas');s.width=c.width;s.height=h;s.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);if(i)Pd.addPage();Pd.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,W,h*W/c.width)}
+  Pd.save(fn)}
+function rcHtml(o){const r=(a,b)=>b?'<tr><td style="padding:7px 0;color:#667;width:130px">'+a+'</td><td style="padding:7px 0;font-weight:600">'+esc(b)+'</td></tr>':'';
+  return '<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div><div style="font-size:24px;font-weight:800">'+esc(SHOP)+'</div><div style="color:#667">Cash Memo / Receipt</div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>'}
+async function receipt(o){toast('Preparing PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=rcHtml(o);document.body.appendChild(h);
+  try{await pdfFrom(h.firstChild,'receipt-'+o.id+'.pdf')}catch(e){toast('PDF failed. Check your internet.');console.error(e)}h.remove()}
+const sh=$('#sh'),ov=$('#ov');let method='bKash';
+$('#ob').onclick=()=>{sh.innerHTML='<h3>🛒 Order / Payment</h3><label>Name *</label><input id="on" maxlength="60"><label>Phone *</label><input id="op" type="tel" maxlength="20"><label>Address *</label><textarea id="oa" rows="2" maxlength="200"></textarea><label>Item / Note *</label><textarea id="oi" rows="2" maxlength="300"></textarea>'+
+  (PAY?'<label>Payment method</label><div class="pm"><label class="on" data-m="bKash">bKash</label><label data-m="Nagad">Nagad</label><label data-m="Cash on delivery">Cash</label></div><div class="pay">Send money to <b id="pn">'+esc(PAY)+'</b> (Personal) then enter the TrxID below. <a href="#" id="pc">Copy</a></div><label>TrxID (after payment)</label><input id="ot" maxlength="30" style="text-transform:uppercase">':'<label>bKash/Nagad TrxID (optional)</label><input id="ot" maxlength="30" style="text-transform:uppercase">')+
+  '<div class="row"><button id="oc">Cancel</button><button class="go" id="os">Send order</button></div>';
+  $('#on').value=localStorage.kcGuestName||'';ov.classList.add('on');method=PAY?'bKash':'';
+  sh.querySelectorAll('.pm label').forEach(l=>l.onclick=()=>{method=l.dataset.m;sh.querySelectorAll('.pm label').forEach(x=>x.classList.toggle('on',x===l))});
+  const pc=$('#pc');if(pc)pc.onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(PAY);toast('Number copied')};
+  $('#oc').onclick=()=>ov.classList.remove('on');$('#os').onclick=submitOrder};
+ov.onclick=e=>{if(e.target===ov)ov.classList.remove('on')};
+async function submitOrder(){const v=i=>$(i).value.trim(),o={name:v('#on'),phone:v('#op'),addr:v('#oa'),item:v('#oi'),trx:v('#ot').toUpperCase(),method:method};
+  if(!o.name||!o.addr||!o.item||o.phone.replace(/\D/g,'').length<10){toast('Please fill name, phone, address and item');return}
+  o.id=Date.now().toString(36).toUpperCase().slice(-6);o.date=new Date().toLocaleString();localStorage.kcGuestName=o.name;$('#gn').value=o.name;
+  const t='🛒 ORDER #'+o.id+'\n👤 '+o.name+'\n📞 '+o.phone+'\n📍 '+o.addr+'\n📦 '+o.item+(o.method?'\n💳 '+o.method:'')+(o.trx?'\n🔖 TrxID: '+o.trx:'');
+  $('#os').disabled=true;if(!await send(t,o)){$('#os').disabled=false;return}
+  sh.innerHTML='<h3>✅ Order sent</h3><p>We received your order <b>#'+o.id+'</b> and will reply here soon.</p><div class="row"><button id="oc">Close</button><button class="go" id="od">📄 Download receipt</button></div>';
+  $('#oc').onclick=()=>ov.classList.remove('on');$('#od').onclick=()=>receipt(o)}
+</script></body></html>
