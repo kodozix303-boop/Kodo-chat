@@ -9,7 +9,7 @@
 body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--t)}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;background:var(--bg)}
 header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
-.av{width:40px;height:40px;border-radius:50%;background:#ffffff30;display:flex;align-items:center;justify-content:center;font-weight:800}
+.av{width:40px;height:40px;border-radius:50%;background:#ffffff30 center/cover;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800}
 header div{flex:1;min-width:0}header b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header small{opacity:.85;font-size:12px}
 header button{border:0;border-radius:14px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;color:#fff;background:#ffffff2e;cursor:pointer}
 header .x{padding:8px 11px;font-size:16px}
@@ -47,7 +47,7 @@ form button{width:46px;border:0;border-radius:50%;color:#fff;font-size:18px;curs
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s),P=new URLSearchParams(location.search);
-const SITE=P.get('siteId'),SHOP=P.get('name')||'Support',PAY=P.get('pay')||'',EMB=P.get('embed')==='1'||self!==top;
+let SHOP=P.get('name')||'Support',PAY=P.get('pay')||'',PH='';const SITE=P.get('siteId'),EMB=P.get('embed')==='1'||self!==top;
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{const t=$('#tt');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
 $('#hn').textContent=SHOP;$('#hav').textContent=SHOP.trim().charAt(0).toUpperCase()||'S';document.title=SHOP+' – Chat';
@@ -58,7 +58,9 @@ const app=firebase.initializeApp({apiKey:"AIzaSyCOQ6kKEr623ODZ-9BLd9Xuvg1BeZbb41
 const auth=app.auth(),db=app.database();let G=null,BASE=null,last=0;const seen={};
 if(!SITE){$('#hs').textContent='Invalid chat link';$('#f').style.display='none';$('#ob').style.display='none'}
 else auth.onAuthStateChanged(u=>{if(u)init(u.uid);else auth.signInAnonymously().catch(e=>{$('#hs').textContent='Cannot connect';console.error(e)})});
-function init(uid){if(G)return;G=uid;BASE='widgetChats/'+SITE+'/'+uid;$('#hs').textContent='Online';
+function init(uid){if(G)return;G=uid;
+  db.ref('widgetShops/'+SITE).get().then(s=>{const v=s.val();if(!v)return;if(v.n){SHOP=v.n;$('#hn').textContent=SHOP;document.title=SHOP+' – Chat'}if(v.p)PAY=v.p;if(v.ph){PH=v.ph;$('#hav').style.backgroundImage='url('+v.ph+')';$('#hav').textContent=''}}).catch(()=>{});
+  BASE='widgetChats/'+SITE+'/'+uid;$('#hs').textContent='Online';
   db.ref(BASE+'/messages').limitToLast(200).on('child_added',s=>add(s.key,s.val()),e=>{$('#hs').textContent='No access';console.error(e)})}
 const fmt=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
 function add(k,m){if(seen[k]||!m)return;seen[k]=1;$('#hi')&&$('#hi').remove();
@@ -81,7 +83,7 @@ async function pdfFrom(el,fn){if(!window.html2canvas)await ld('https://cdnjs.clo
   for(let y=0,i=0;y<c.height;y+=ph,i++){const h=Math.min(ph,c.height-y),s=document.createElement('canvas');s.width=c.width;s.height=h;s.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);if(i)Pd.addPage();Pd.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,W,h*W/c.width)}
   Pd.save(fn)}
 function rcHtml(o){const r=(a,b)=>b?'<tr><td style="padding:7px 0;color:#667;width:130px">'+a+'</td><td style="padding:7px 0;font-weight:600">'+esc(b)+'</td></tr>':'';
-  return '<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div><div style="font-size:24px;font-weight:800">'+esc(SHOP)+'</div><div style="color:#667">Cash Memo / Receipt</div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>'}
+  return '<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div style="display:flex;align-items:center;gap:12px">'+(PH?'<img src="'+PH+'" style="width:56px;height:56px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:24px;font-weight:800">'+esc(SHOP)+'</div><div style="color:#667">Cash Memo / Receipt</div></div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>'}
 async function receipt(o){toast('Preparing PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=rcHtml(o);document.body.appendChild(h);
   try{await pdfFrom(h.firstChild,'receipt-'+o.id+'.pdf')}catch(e){toast('PDF failed. Check your internet.');console.error(e)}h.remove()}
 const sh=$('#sh'),ov=$('#ov');let method='bKash';
