@@ -433,6 +433,10 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 .ucanon b{display:block;font-size:14px}.ucanon small{display:block;margin-top:3px;font-size:12px;color:var(--mu)}
 .ucgo{width:100%;padding:13px;border:0;border-radius:16px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--navA),var(--navB))}
 /* ---- widget generator + visitors inbox ---- */
+.wgph{display:flex;align-items:center;gap:14px;margin:8px 0}
+#wgPv{width:68px;height:68px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(127,127,127,.18) center/cover;overflow:hidden}
+.wgph button{border:0;border-radius:14px;padding:9px 14px;font:inherit;font-weight:700;background:rgba(127,127,127,.16);color:inherit}
+.wgph small{display:block;margin-top:5px;font-size:11.5px;color:var(--mu)}
 .wgl{display:block;font-size:12px;color:var(--mu);margin:12px 0 4px}
 .wgt{width:100%;border:1px solid rgba(127,127,127,.3);border-radius:14px;padding:10px 12px;background:rgba(127,127,127,.08);color:inherit;font:12.5px/1.4 ui-monospace,monospace;resize:none}
 .wgr{display:flex;gap:8px;margin-top:8px}.wgr button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:700;background:rgba(127,127,127,.14);color:inherit}
@@ -606,6 +610,7 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 <div id="scan" class="hide"><video id="scv" playsinline muted></video><button id="scClose" aria-label="close">✕</button></div>
 <div id="mm" class="sheet hide"><div class="box" style="padding:14px"><div class="emo" id="mmEmo"></div><div class="emogrid hide" id="mmGrid"></div><div class="mact"><button id="mmReply"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v3"/></svg><span data-i="reply"></span></button><button id="mmFwd"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H9a5 5 0 00-5 5v4"/></svg><span data-i="fwd"></span></button><button id="mmTr"><span data-i="trans"></span></button><button id="mmStar"><span></span></button><button id="mmCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span data-i="copy"></span></button><button id="mmEdit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg><span data-i="edit"></span></button><button id="mmDel" class="rd"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i="delAll"></span></button><button id="mmInfo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i="infoT"></span></button></div></div></div>
 <div id="wgs" class="sheet hide"><div class="box" style="padding:20px 18px;text-align:left"><h3 style="margin:0 0 4px">Chat Widget &amp; Share Link</h3><p class="bbnote" style="padding:0 0 8px">Visitors chat with you without logging in. Their messages appear in <b>Customers / Visitors</b>.</p>
+<div class="wgph"><div id="wgPv">🏪</div><div><button id="wgPick" type="button">Choose shop photo</button><small>Shown in your chat header and on receipts</small></div><input id="wgFile" type="file" accept="image/*" hidden></div>
 <label class="wgl">Shop / Site name</label><input id="wgName" class="nin" maxlength="40" placeholder="My Shop">
 <label class="wgl">bKash / Nagad number (optional)</label><input id="wgPay" class="nin" maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX">
 <label class="wgl">Direct link (Facebook page, bio, WhatsApp)</label><textarea id="wgLink" class="wgt" readonly rows="2"></textarea>
@@ -1449,9 +1454,18 @@ function wgPaint(){const v=wgVals(),u=new URL('widget.html',location.href),j=new
   u.searchParams.set('siteId',me.uid);if(v.n)u.searchParams.set('name',v.n);if(v.p)u.searchParams.set('pay',v.p);
   $('#wgLink').value=u.href;$('#wgCode').value='<script src="'+j+'" async\n  data-site-id="'+me.uid+'"'+(v.n?' data-name="'+q(v.n)+'"':'')+(v.p?' data-pay="'+q(v.p)+'"':'')+'><\/script>';
   const o={n:v.n,p:v.p};try{localStorage[wgKey()]=JSON.stringify(o)}catch(e){}return o}
-function wgSave(){const o=wgPaint();try{db.ref('users/'+me.uid+'/wg').set(o).catch(()=>{})}catch(e){}}
+let wgPh='';
+function wgPv(){const e=$('#wgPv');e.style.backgroundImage=wgPh?'url('+wgPh+')':'';e.textContent=wgPh?'':'🏪'}
+function wgSave(){const o=wgPaint();try{db.ref('users/'+me.uid+'/wg').set(o).catch(()=>{});
+  db.ref('widgetShops/'+me.uid).set({n:o.n||'',p:o.p||'',ph:wgPh||'',ts:Date.now()}).catch(()=>toast('Could not save shop info'))}catch(e){}}
+$('#wgPick').onclick=()=>$('#wgFile').click();
+$('#wgFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const z=192,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(im.width,im.height),x=c.getContext('2d');
+    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);wgPh=c.toDataURL('image/jpeg',.82);wgPv();wgSave();toast('Shop photo saved')};
+  im.onerror=()=>toast('Could not read that image');im.src=u};
 $('#wgBtn').onclick=()=>{let o={};try{o=JSON.parse(localStorage[wgKey()]||'null')||(myData&&myData.wg)||{}}catch(e){}
-  $('#wgName').value=o.n||'';$('#wgPay').value=o.p||'';wgPaint();$('#wgs').classList.remove('hide')};
+  $('#wgName').value=o.n||'';$('#wgPay').value=o.p||'';wgPaint();wgPv();$('#wgs').classList.remove('hide');
+  db.ref('widgetShops/'+me.uid).get().then(s=>{const v=s.val();if(!v)return;wgPh=v.ph||'';wgPv();if(!$('#wgName').value&&v.n)$('#wgName').value=v.n;if(!$('#wgPay').value&&v.p)$('#wgPay').value=v.p;wgPaint()}).catch(()=>{})};
 $('#wgName').oninput=$('#wgPay').oninput=wgPaint;$('#wgName').onchange=$('#wgPay').onchange=wgSave;
 const wgCopy=(el,msg)=>{el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast(msg)};
 $('#wgCopyL').onclick=()=>wgCopy($('#wgLink'),'Link copied');$('#wgCopyC').onclick=()=>wgCopy($('#wgCode'),'Embed code copied');
@@ -1499,7 +1513,7 @@ async function wgPdf(html,fn){toast('Preparing PDF…');const h=document.createE
   try{await pdfFrom(h.firstChild,fn)}catch(e){toast('PDF failed. Check internet.');console.error(e)}h.remove()}
 const wgShop=()=>{try{return(JSON.parse(localStorage[wgKey()]||'null')||{}).n||(myData&&myData.wg&&myData.wg.n)||me.name}catch(e){return me.name}};
 function wgReceipt(o){const r=(a,b)=>b?'<tr><td style="padding:7px 0;color:#667;width:130px">'+a+'</td><td style="padding:7px 0;font-weight:600">'+esc(b)+'</td></tr>':'';
-  wgPdf('<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div><div style="font-size:24px;font-weight:800">'+esc(wgShop())+'</div><div style="color:#667">Cash Memo / Receipt</div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>','receipt-'+o.id+'.pdf')}
+  wgPdf('<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div style="display:flex;align-items:center;gap:12px">'+(wgPh?'<img src="'+wgPh+'" style="width:56px;height:56px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:24px;font-weight:800">'+esc(wgShop())+'</div><div style="color:#667">Cash Memo / Receipt</div></div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>','receipt-'+o.id+'.pdf')}
 $('#vpPdf').onclick=()=>{const g=WG[wgCurId];if(!g)return;
   wgPdf('<div style="width:560px;padding:30px;background:#fff;color:#14202b;font:14px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="font-size:20px;font-weight:800">'+esc(wgShop())+' – chat with '+esc(wgName(g))+'</div><div style="color:#667;margin-bottom:14px">Exported '+esc(new Date().toLocaleString())+'</div>'+
   g.ms.map(m=>'<div style="margin:8px 0;padding:9px 12px;border-radius:12px;background:'+(m.from===me.uid?'#e3f8f1':'#f1f3f6')+'"><div style="font-size:11px;color:#667">'+(m.from===me.uid?'You':esc(wgName(g)))+' · '+esc(wgTime(m.ts))+'</div><div style="white-space:pre-wrap">'+esc(m.text)+'</div></div>').join('')+'</div>','chat-'+g.id.slice(-6)+'.pdf')};
