@@ -460,6 +460,7 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 #vpC{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #vpC input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;background:rgba(127,127,127,.16);color:inherit;font:inherit;outline:0}
 #vpAt,#vpBill{background:rgba(127,127,127,.2)!important;color:inherit}
+#bls.sheet{z-index:90!important}
 .blg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bltot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(20,184,143,.14);font-size:15px}.bltot b{font-size:19px;color:#0f9a78}
 .vpg.bl{background:linear-gradient(135deg,rgba(20,184,143,.16),rgba(99,102,241,.16));border:1px solid rgba(20,184,143,.4);min-width:230px;white-space:normal}.vpg.bl.me{color:inherit}
 .bch{font-weight:800;margin-bottom:6px}.bcr{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:2px 0}.bcr span{opacity:.7}.bct{display:flex;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.4);font-weight:800;font-size:16px}.bcs{margin-top:8px;font-size:12.5px;font-weight:600}
@@ -1566,7 +1567,7 @@ function wgBill(m){if(m.from!==me.uid||typeof m.text!=='string'||m.text.slice(0,
 const wgPaidOrder=(g,id)=>(g.ms.find(x=>x.order&&x.order.billId===id)||{}).order;
 function wgBillHtml(b,g,m){const o=wgPaidOrder(g,b.id);return '<div class="bch">🧾 Bill #'+esc(b.id)+'</div><div class="bcr"><span>Item</span><b>'+esc(b.item)+'</b></div><div class="bcr"><span>Quantity</span><b>'+esc(b.qty)+'</b></div><div class="bcr"><span>Item price</span><b>'+fmB(b.price)+'</b></div><div class="bcr"><span>Delivery</span><b>'+fmB(b.del)+'</b></div><div class="bct"><span>Total payable</span><b>'+fmB(b.total)+'</b></div><div class="bcs">'+(o?'✓ Confirmed by customer · '+esc(o.status||''):'⏳ Waiting for customer')+'</div>'+(o?'<button class="bpr">📄 Cash memo PDF</button>':'')+'<small>'+wgTime(m.ts)+'</small>'}
 function blCalc(){const q=Math.max(1,parseInt($('#blQ').value)||1),p=parseFloat($('#blP').value)||0,d=parseFloat($('#blD').value)||0,t=q*p+d;$('#blT').textContent=fmB(t);return{q,p,d,t}}
-$('#vpBill').onclick=()=>{if(!wgCurId)return;$('#blItem').value='';$('#blQ').value=1;$('#blP').value='';$('#blD').value=wgCfg().d||0;blCalc();$('#bls').classList.remove('hide')};
+$('#vpBill').onclick=()=>{if(!wgCurId)return;const g=WG[wgCurId],lo=g&&[...g.ms].reverse().find(x=>x.order&&!x.order.billId);$('#blItem').value=lo?(lo.order.item||''):'';$('#blQ').value=1;$('#blP').value='';$('#blD').value=wgCfg().d||0;blCalc();$('#bls').classList.remove('hide')};
 ['#blQ','#blP','#blD'].forEach(x=>$(x).oninput=blCalc);
 $('#blCancel').onclick=()=>$('#bls').classList.add('hide');
 $('#bls').onclick=e=>{if(e.target.id==='bls')$('#bls').classList.add('hide')};
