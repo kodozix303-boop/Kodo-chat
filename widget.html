@@ -39,6 +39,13 @@ header{display:flex;align-items:center;gap:12px;margin:calc(8px + env(safe-area-
 .pcard h2{margin:0;font-size:21px}.pcard p{margin:4px 0 14px;color:var(--m);font-size:13px}
 .prow{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:16px;background:var(--f);margin-bottom:12px}.prow span{flex:1}.prow small{display:block;font-size:11.5px;color:var(--m)}.prow button{border:0;background:none;color:var(--m);cursor:pointer}
 #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:30}#lb.on{display:flex}#lb img{max-width:96vw;max-height:92vh;border-radius:10px}
+.m.bl{background:linear-gradient(135deg,#14b88f14,#6366f114);border:1px solid #14b88f55;min-width:236px;white-space:normal}
+.bh{font-weight:800;margin-bottom:6px}.br{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:2px 0}.br span{color:var(--m)}
+.bt{display:flex;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px dashed var(--r);font-weight:800;font-size:16px}.bt b{color:#0f9a78}
+.m .bp{width:100%;margin-top:10px;padding:11px;font-size:14px;color:#fff;background:var(--g)}.m .bp.ok{background:var(--f);color:var(--t)}
+.m.me{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pm{flex-wrap:wrap}.pm label{min-width:42%}
+.bsum{padding:12px 14px;border-radius:16px;background:#14b88f14;border:1px solid #14b88f44;font-size:13.5px}.bsum div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.bsum .t{margin-top:5px;padding-top:7px;border-top:1px dashed var(--r);font-weight:800;font-size:16px}
 #tt{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111d;color:#fff;padding:8px 14px;border-radius:14px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:40}#tt.on{opacity:1}
 </style></head><body>
 <div id="app">
@@ -58,7 +65,8 @@ header{display:flex;align-items:center;gap:12px;margin:calc(8px + env(safe-area-
 const $=s=>document.querySelector(s),P=new URLSearchParams(location.search);
 let SHOP=P.get('name')||'Support',PAY=P.get('pay')||'',PH='';const SITE=P.get('siteId'),EMB=P.get('embed')==='1'||self!==top;
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toast=m=>{const t=$('#tt');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+const DEBUG=P.get('debug')==='1';
+const toast=(m,ms)=>{const t=$('#tt');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),ms||2200)};
 $('#hn').textContent=SHOP;$('#hav').textContent=SHOP.trim().charAt(0).toUpperCase()||'S';document.title=SHOP+' – Chat';
 if(EMB){$('#cl').style.display='flex';$('#cl').onclick=()=>parent.postMessage({kodochat:'close'},'*')}
 $('#gn').value=localStorage.kcGuestName||'';$('#gn').onchange=()=>{localStorage.kcGuestName=$('#gn').value.trim()};
@@ -70,48 +78,92 @@ else auth.onAuthStateChanged(u=>{if(u)init(u.uid);else auth.signInAnonymously().
 function init(uid){if(G)return;G=uid;
   db.ref('widgetShops/'+SITE).get().then(s=>{const v=s.val();if(!v)return;if(v.n){SHOP=v.n;$('#hn').textContent=SHOP;document.title=SHOP+' – Chat'}if(v.p)PAY=v.p;if(v.ph){PH=v.ph;$('#hav').style.backgroundImage='url('+v.ph+')';$('#hav').textContent=''}}).catch(()=>{});
   BASE='widgetChats/'+SITE+'/'+uid;$('#hs').textContent='Online';
+  db.ref(BASE+'/messages').limitToLast(200).on('child_removed',s=>rm(s.key));
   db.ref(BASE+'/messages').limitToLast(200).on('child_added',s=>add(s.key,s.val()),e=>{$('#hs').textContent='No access';console.error(e)})}
 const fmt=ts=>new Date(ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const BILLS={},PAID={};
+function parseBill(m){if(m.from!==SITE||typeof m.text!=='string'||m.text.slice(0,7)!=='KCBILL:')return null;try{const b=JSON.parse(m.text.slice(7));return b&&b.id&&b.total!=null?b:null}catch(e){return null}}
+const fmB=n=>n==null||n===''?'To be confirmed':'BDT '+Number(n).toLocaleString('en-US');
+function markPaid(id,o){if(o)PAID[id]=o;const B=BILLS[id];if(B&&PAID[id]){B.btn.textContent='✓ Order placed · Receipt (PDF)';B.btn.className='bp ok'}}
 function add(k,m){if(seen[k]||!m)return;seen[k]=1;$('#hi')&&$('#hi').remove();
-  const d=document.createElement('div'),me=m.from===G;d.className='m'+(me?' me':'');
-  d.innerHTML=(m.img?'<img class="pic" src="'+m.img+'">':'')+(m.img&&m.text==='📷 Photo'?'':esc(m.text))+(m.order?'<button>📄 Receipt (PDF)</button>':'')+'<small>'+fmt(m.ts)+'</small>';
-  if(m.order)d.querySelector('button').onclick=()=>receipt(m.order);const pi=d.querySelector('img.pic');if(pi)pi.onclick=()=>lb(m.img);
-  const B=$('#msgs'),n=B.scrollHeight-B.scrollTop-B.clientHeight<120;B.appendChild(d);if(n||me)B.scrollTop=B.scrollHeight;
+  const d=document.createElement('div'),me=m.from===G,bill=parseBill(m);d.className='m'+(me?' me':'')+(bill?' bl':'');
+  if(bill){d.innerHTML='<div class="bh">🧾 Official Bill / Payment Request</div><div class="br"><span>Item</span><b>'+esc(bill.item)+'</b></div><div class="br"><span>Quantity</span><b>'+esc(bill.qty)+'</b></div><div class="br"><span>Item price</span><b>'+fmB(bill.price)+'</b></div><div class="br"><span>Delivery charge</span><b>'+fmB(bill.del)+'</b></div><div class="bt"><span>Total payable</span><b>'+fmB(bill.total)+'</b></div><button class="bp">Confirm &amp; Pay</button><small>'+fmt(m.ts)+'</small>';
+    const bt=d.querySelector('.bp');BILLS[bill.id]={btn:bt};bt.onclick=()=>PAID[bill.id]?receipt(PAID[bill.id]):openOrder(bill);markPaid(bill.id)}
+  else{d.innerHTML=(m.img?'<img class="pic" src="'+m.img+'">':'')+(m.img&&m.text==='📷 Photo'?'':esc(m.text))+(m.order?'<button>📄 Cash memo (PDF)</button>':'')+'<small>'+fmt(m.ts)+'</small>';
+    if(m.order)d.querySelector('button').onclick=()=>receipt(m.order);const pi=d.querySelector('img.pic');if(pi)pi.onclick=()=>lb(m.img)}
+  if(m.order&&m.order.billId)markPaid(m.order.billId,m.order);
+  const B=$('#msgs'),n=B.scrollHeight-B.scrollTop-B.clientHeight<120;els[k]=d;if(me)holdDel(d,'dl',()=>db.ref(BASE+'/messages/'+k).remove().catch(()=>toast('Could not delete')));
+  B.appendChild(d);if(n||me)B.scrollTop=B.scrollHeight;
   if(!me&&m.ts>last&&document.hidden)document.title='🔔 '+SHOP;last=Math.max(last,m.ts)}
+function holdDel(d,cls,del){let t,x=0,y=0;const show=()=>{if(navigator.vibrate)navigator.vibrate(15);holdDel.ts=Date.now();if(d.querySelector('.'+cls))return;const b=document.createElement('button');b.className=cls;b.textContent='🗑 Delete message';b.onclick=ev=>{ev.stopPropagation();del()};d.appendChild(b)};
+  const st=e=>{const p=e.touches?e.touches[0]:e;x=p.clientX;y=p.clientY;clearTimeout(t);t=setTimeout(show,520)},mv=e=>{const p=e.touches?e.touches[0]:e;if(Math.abs(p.clientX-x)>8||Math.abs(p.clientY-y)>8)clearTimeout(t)},en=()=>clearTimeout(t);
+  d.addEventListener('touchstart',st,{passive:true});d.addEventListener('touchmove',mv,{passive:true});d.addEventListener('touchend',en);d.addEventListener('touchcancel',en);
+  d.addEventListener('mousedown',st);d.addEventListener('mouseup',en);d.addEventListener('mouseleave',en);d.addEventListener('contextmenu',e=>{e.preventDefault();show()})}
+if(!window._holdBound){window._holdBound=1;document.addEventListener('click',e=>{if(Date.now()-(holdDel.ts||0)<500||e.target.closest('.dl,.vpdl'))return;document.querySelectorAll('.dl,.vpdl').forEach(x=>x.remove())})}
+function memoHtml(o,shop,tel,logo){
+  const E=esc,fm=n=>n==null||n===''?'To be confirmed':'BDT '+Number(n).toLocaleString('en-US'),
+  row=(a,b)=>b?'<tr><td style="padding:4px 0;color:#667;width:110px">'+a+'</td><td style="padding:4px 0;font-weight:600">'+E(b)+'</td></tr>':'',
+  th='padding:9px 8px;font-size:12px;color:#fff;background:#14b88f;',td='padding:9px 8px;border-bottom:1px solid #e6eaee;',
+  hd='margin-top:18px;font-weight:800;font-size:11.5px;color:#667;letter-spacing:.7px',
+  un=o.price!=null&&o.price!=='',qty=o.qty||1,amt=un?o.price*qty:null,
+  col=o.status==='Cash on Delivery'?'#6366f1':(/^Paid/.test(o.status||'')?'#0f9a78':'#d97706');
+  return '<div style="width:560px;padding:32px;background:#fff;color:#14202b;font:14px/1.5 system-ui,Noto Sans Bengali,sans-serif">'+
+  '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #14b88f;padding-bottom:14px"><div style="display:flex;gap:12px;align-items:center">'+(logo?'<img src="'+logo+'" style="width:58px;height:58px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:23px;font-weight:800">'+E(shop)+'</div>'+(tel?'<div style="color:#667">Phone: '+E(tel)+'</div>':'')+'<div style="color:#14b88f;font-weight:700;font-size:12px;letter-spacing:.6px">CASH MEMO / RECEIPT</div></div></div><div style="text-align:right;color:#667;font-size:12.5px">Receipt <b style="color:#14202b">#'+E(o.id)+'</b><br>'+E(o.date)+'</div></div>'+
+  '<div style="'+hd+'">CUSTOMER INFO</div><table style="width:100%;border-collapse:collapse">'+row('Name',o.name)+row('Phone',o.phone)+row('Address',o.addr)+'</table>'+
+  '<div style="'+hd+'">BILLING DETAILS</div><table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th style="'+th+'text-align:left">Item name</th><th style="'+th+'text-align:center">Qty</th><th style="'+th+'text-align:right">Item price</th><th style="'+th+'text-align:right">Amount</th></tr>'+
+  '<tr><td style="'+td+'">'+E(o.item)+'</td><td style="'+td+'text-align:center">'+E(qty)+'</td><td style="'+td+'text-align:right">'+(un?fm(o.price):'To be confirmed')+'</td><td style="'+td+'text-align:right">'+(un?fm(amt):'-')+'</td></tr>'+
+  '<tr><td colspan="3" style="'+td+'text-align:right;color:#667">Delivery charge</td><td style="'+td+'text-align:right">'+(o.del!=null?fm(o.del):'To be confirmed')+'</td></tr>'+
+  '<tr><td colspan="3" style="padding:12px 8px;text-align:right;font-weight:800;font-size:15px">Total amount</td><td style="padding:12px 8px;text-align:right;font-weight:800;font-size:16px;color:#0f9a78">'+(o.total!=null?fm(o.total):'To be confirmed')+'</td></tr></table>'+
+  '<div style="'+hd+'">PAYMENT &amp; STATUS</div><table style="width:100%;border-collapse:collapse">'+row('Method',o.method)+row('TrxID',o.trx)+'</table>'+
+  '<div style="margin-top:8px"><span style="display:inline-block;padding:5px 14px;border-radius:14px;font-weight:700;font-size:13px;color:'+col+';background:'+col+'1f;border:1px solid '+col+'55">'+E(o.status||'Payment Pending')+'</span></div>'+
+  '<div style="margin-top:26px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div>'+
+  '<div style="margin-top:10px;text-align:center;font-size:11px;color:#8a98a4">Computer-generated receipt via KodoChat &bull; No signature required</div></div>'}
+
 async function send(text,order,img){if(!G||!text)return false;if(Date.now()-(send.t||0)<700){toast('Slow down a little');return false}send.t=Date.now();
   const m={from:G,text:text.slice(0,2000),ts:Date.now()};if(order)m.order=order;if(img)m.img=img;
-  try{await db.ref(BASE+'/messages').push(m);db.ref(BASE+'/meta').update({name:localStorage.kcGuestName||(order&&order.name)||'',last:text.slice(0,80),ts:m.ts}).catch(()=>{});return true}
+  try{await db.ref(BASE+'/messages').push(m);pushOwner(m);db.ref(BASE+'/meta').update({name:localStorage.kcGuestName||(order&&order.name)||'',last:text.slice(0,80),ts:m.ts}).catch(()=>{});return true}
   catch(e){toast('Could not send. Check your connection.');return false}}
 $('#f').onsubmit=async e=>{e.preventDefault();const v=$('#mi').value.trim();if(!v)return;$('#mi').value='';if(!await send(v))$('#mi').value=v};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=SHOP+' – Chat'});
-/* ---------- order + PDF receipt ---------- */
+/* ---------- order, bill & PDF cash memo ---------- */
 const ld=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 async function pdfFrom(el,fn){if(!window.html2canvas)await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!window.jspdf)await ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   const c=await html2canvas(el,{scale:2,backgroundColor:'#fff'}),Pd=new jspdf.jsPDF('p','mm','a4'),W=210,ph=Math.floor(c.width*297/W);
   for(let y=0,i=0;y<c.height;y+=ph,i++){const h=Math.min(ph,c.height-y),s=document.createElement('canvas');s.width=c.width;s.height=h;s.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);if(i)Pd.addPage();Pd.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,W,h*W/c.width)}
   Pd.save(fn)}
-function rcHtml(o){const r=(a,b)=>b?'<tr><td style="padding:7px 0;color:#667;width:130px">'+a+'</td><td style="padding:7px 0;font-weight:600">'+esc(b)+'</td></tr>':'';
-  return '<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div style="display:flex;align-items:center;gap:12px">'+(PH?'<img src="'+PH+'" style="width:56px;height:56px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:24px;font-weight:800">'+esc(SHOP)+'</div><div style="color:#667">Cash Memo / Receipt</div></div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>'}
-async function receipt(o){toast('Preparing PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=rcHtml(o);document.body.appendChild(h);
-  try{await pdfFrom(h.firstChild,'receipt-'+o.id+'.pdf')}catch(e){toast('PDF failed. Check your internet.');console.error(e)}h.remove()}
+async function receipt(o){toast('Preparing PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=memoHtml(o,o.shop||SHOP,o.tel||PAY,PH);document.body.appendChild(h);
+  try{await pdfFrom(h.firstChild,'cash-memo-'+o.id+'.pdf')}catch(e){toast('PDF failed. Check your internet.');console.error(e)}h.remove()}
 const sh=$('#sh'),ov=$('#ov');let method='bKash';
-$('#ob').onclick=()=>{sh.innerHTML='<h3>🛒 Order / Payment</h3><label>Name *</label><input id="on" maxlength="60"><label>Phone *</label><input id="op" type="tel" maxlength="20"><label>Address *</label><textarea id="oa" rows="2" maxlength="200"></textarea><label>Item / Note *</label><textarea id="oi" rows="2" maxlength="300"></textarea>'+
-  (PAY?'<label>Payment method</label><div class="pm"><label class="on" data-m="bKash">bKash</label><label data-m="Nagad">Nagad</label><label data-m="Cash on delivery">Cash</label></div><div class="pay">Send money to <b id="pn">'+esc(PAY)+'</b> (Personal) then enter the TrxID below. <a href="#" id="pc">Copy</a></div><label>TrxID (after payment)</label><input id="ot" maxlength="30" style="text-transform:uppercase">':'<label>bKash/Nagad TrxID (optional)</label><input id="ot" maxlength="30" style="text-transform:uppercase">')+
-  '<div class="row"><button id="oc">Cancel</button><button class="go" id="os">Send order</button></div>';
-  $('#on').value=localStorage.kcGuestName||'';ov.classList.add('on');method=PAY?'bKash':'';
-  sh.querySelectorAll('.pm label').forEach(l=>l.onclick=()=>{method=l.dataset.m;sh.querySelectorAll('.pm label').forEach(x=>x.classList.toggle('on',x===l))});
-  const pc=$('#pc');if(pc)pc.onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(PAY);toast('Number copied')};
-  $('#oc').onclick=()=>ov.classList.remove('on');$('#os').onclick=submitOrder};
+const METHODS=['bKash','Nagad','Rocket','Cash on Delivery'];
+function openOrder(bill){method=bill?'bKash':'Cash on Delivery';
+  sh.innerHTML='<h3>'+(bill?'🧾 Confirm &amp; Pay':'🛒 Place an order')+'</h3>'+
+   (bill?'<div class="bsum"><div><span>Item</span><b>'+esc(bill.item)+' × '+esc(bill.qty)+'</b></div><div><span>Item price</span><b>'+fmB(bill.price)+'</b></div><div><span>Delivery</span><b>'+fmB(bill.del)+'</b></div><div class="t"><span>Total payable</span><span>'+fmB(bill.total)+'</span></div></div>':
+    '<label>Item / Note *</label><textarea id="oi" rows="2" maxlength="300" placeholder="What would you like to order?"></textarea><div class="pay">Price: <b>To be confirmed by Seller</b>. The seller will send you an official bill here.</div>')+
+   '<label>Your name *</label><input id="on" maxlength="60"><label>Phone number *</label><input id="op" type="tel" maxlength="20"><label>Delivery address *</label><textarea id="oa" rows="2" maxlength="200"></textarea>'+
+   '<label>Payment method</label><div class="pm">'+METHODS.map(x=>'<label data-m="'+x+'" class="'+(x===method?'on':'')+'">'+x+'</label>').join('')+'</div><div id="pi"></div>'+
+   '<label id="tl"></label><input id="ot" maxlength="30" style="text-transform:uppercase">'+
+   '<div class="row"><button id="oc">Cancel</button><button class="go" id="os">'+(bill?'Confirm order':'Send order')+'</button></div>';
+  $('#on').value=localStorage.kcGuestName||'';ov.classList.add('on');
+  const sync=()=>{const mob=method!=='Cash on Delivery',req=mob&&!!bill;
+    $('#tl').textContent=req?'TrxID * (required after payment)':'TrxID (optional)';$('#ot').placeholder=req?'e.g. 9A7B3C2D1E':'';
+    $('#pi').innerHTML=(mob&&bill&&PAY)?'<div class="pay">Send <b>'+fmB(bill.total)+'</b> to <b>'+esc(PAY)+'</b> ('+esc(method)+' Personal), then enter the TrxID. <a href="#" id="pc">Copy number</a></div>':(!mob&&bill?'<div class="pay">Pay <b>'+fmB(bill.total)+'</b> in cash when your order arrives.</div>':'');
+    const pc=$('#pc');if(pc)pc.onclick=e=>{e.preventDefault();navigator.clipboard&&navigator.clipboard.writeText(PAY);toast('Number copied')}};
+  sh.querySelectorAll('.pm label').forEach(l=>l.onclick=()=>{method=l.dataset.m;sh.querySelectorAll('.pm label').forEach(x=>x.classList.toggle('on',x===l));sync()});sync();
+  $('#oc').onclick=()=>ov.classList.remove('on');$('#os').onclick=()=>submitOrder(bill)}
+$('#ob').onclick=()=>openOrder(null);
 ov.onclick=e=>{if(e.target===ov)ov.classList.remove('on')};
-async function submitOrder(){const v=i=>$(i).value.trim(),o={name:v('#on'),phone:v('#op'),addr:v('#oa'),item:v('#oi'),trx:v('#ot').toUpperCase(),method:method};
-  if(!o.name||!o.addr||!o.item||o.phone.replace(/\D/g,'').length<10){toast('Please fill name, phone, address and item');return}
-  o.id=Date.now().toString(36).toUpperCase().slice(-6);o.date=new Date().toLocaleString();localStorage.kcGuestName=o.name;$('#gn').value=o.name;
-  const t='🛒 ORDER #'+o.id+'\n👤 '+o.name+'\n📞 '+o.phone+'\n📍 '+o.addr+'\n📦 '+o.item+(o.method?'\n💳 '+o.method:'')+(o.trx?'\n🔖 TrxID: '+o.trx:'');
+async function submitOrder(bill){const v=i=>$(i).value.trim(),o={name:v('#on'),phone:v('#op'),addr:v('#oa'),trx:v('#ot').toUpperCase(),method};
+  if(!o.name||!o.addr||o.phone.replace(/\D/g,'').length<10||(!bill&&!v('#oi'))){toast('Please fill name, phone, address'+(bill?'':' and item'));return}
+  if(bill&&method!=='Cash on Delivery'&&o.trx.length<6){toast('Please enter the TrxID after payment');return}
+  o.id='KC'+Date.now().toString(36).toUpperCase().slice(-6);o.date=new Date().toLocaleString();o.shop=SHOP;o.tel=(bill&&bill.tel)||PAY;
+  if(bill){o.billId=bill.id;o.item=bill.item;o.qty=bill.qty;o.price=bill.price;o.del=bill.del;o.total=bill.total}else{o.item=v('#oi');o.qty=1}
+  o.status=method==='Cash on Delivery'?'Cash on Delivery':(o.trx?'Paid (Verification Pending)':'Payment Pending');
+  Object.keys(o).forEach(k=>(o[k]===undefined||o[k]===''||(typeof o[k]==='number'&&isNaN(o[k])))&&delete o[k]);localStorage.kcGuestName=o.name;$('#gn').value=o.name;
+  const t='🛒 ORDER #'+o.id+(bill?' (Bill #'+bill.id+')':'')+'\n📦 '+o.item+' × '+(o.qty||1)+'\n💰 '+(o.total!=null?fmB(o.total):'Price: to be confirmed by seller')+'\n👤 '+o.name+'\n📞 '+o.phone+'\n📍 '+o.addr+'\n💳 '+o.method+(o.trx?' · TrxID: '+o.trx:'')+'\n🔖 '+o.status;
   $('#os').disabled=true;if(!await send(t,o)){$('#os').disabled=false;return}
-  sh.innerHTML='<h3>✅ Order sent</h3><p>We received your order <b>#'+o.id+'</b> and will reply here soon.</p><div class="row"><button id="oc">Close</button><button class="go" id="od">📄 Download receipt</button></div>';
+  sh.innerHTML='<h3>✅ Order sent</h3><p>We received your order <b>#'+esc(o.id)+'</b> ('+esc(o.status)+'). The seller will reply here soon.</p><div class="row"><button id="oc">Close</button><button class="go" id="od">📄 Download cash memo</button></div>';
   $('#oc').onclick=()=>ov.classList.remove('on');$('#od').onclick=()=>receipt(o)}
-
 /* ---------- photo share, profile card, lightbox ---------- */
 function lb(src){$('#lb img').src=src;$('#lb').classList.add('on')}$('#lb').onclick=()=>$('#lb').classList.remove('on');
 function shrink(f,max,q){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{let w=im.width,h=im.height,k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
@@ -126,4 +178,12 @@ $('#hav').onclick=()=>{sh.innerHTML='<div class="pcard"><div class="pcav"><div i
   if(PH)$('#pcp').style.backgroundImage='url('+PH+')';ov.classList.add('on');
   const c=$('#pcc');if(c)c.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAY);toast('Number copied')};
   $('#pcx').onclick=()=>ov.classList.remove('on');$('#pco').onclick=()=>{ov.classList.remove('on');$('#ob').click()}};
+
+/* ---------- delete own message (removed for both sides) + push to shop owner ---------- */
+const els={};function rm(k){const e=els[k];if(e)e.remove();delete els[k];delete seen[k]}
+const PUSH_RELAY='https://kodochat-push.kodozix303.workers.dev/';let lastPush=0;
+async function pushOwner(m){if(!m.order&&Date.now()-lastPush<15000)return;lastPush=Date.now();
+  try{const tk=await auth.currentUser.getIdToken();
+    fetch(PUSH_RELAY,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({target:{include_aliases:{external_id:[SITE]}},
+      title:'🛍 '+(localStorage.kcGuestName||(m.order&&m.order.name)||'New customer'),text:(m.order?'🛒 New order #'+m.order.id:m.text).slice(0,120)})}).then(r=>r.text().then(x=>{if(DEBUG)toast('PUSH '+r.status+' '+x.slice(0,140),9000)})).catch(e=>{if(DEBUG)toast('PUSH ERROR '+e.message,9000)})}catch(e){if(DEBUG)toast('PUSH TOKEN ERROR '+e.message,9000)}}
 </script></body></html>

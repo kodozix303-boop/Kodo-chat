@@ -459,7 +459,11 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 .vpg button{display:block;margin-top:7px;border:0;border-radius:11px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;background:#ffffff38;color:inherit}
 #vpC{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 #vpC input{flex:1;min-width:0;border:0;border-radius:22px;padding:12px 16px;background:rgba(127,127,127,.16);color:inherit;font:inherit;outline:0}
-#vpAt{background:rgba(127,127,127,.2)!important;color:inherit}
+#vpAt,#vpBill{background:rgba(127,127,127,.2)!important;color:inherit}
+.blg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bltot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(20,184,143,.14);font-size:15px}.bltot b{font-size:19px;color:#0f9a78}
+.vpg.bl{background:linear-gradient(135deg,rgba(20,184,143,.16),rgba(99,102,241,.16));border:1px solid rgba(20,184,143,.4);min-width:230px;white-space:normal}.vpg.bl.me{color:inherit}
+.bch{font-weight:800;margin-bottom:6px}.bcr{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:2px 0}.bcr span{opacity:.7}.bct{display:flex;justify-content:space-between;margin-top:6px;padding-top:8px;border-top:1px dashed rgba(127,127,127,.4);font-weight:800;font-size:16px}.bcs{margin-top:8px;font-size:12.5px;font-weight:600}
+.vpg.me{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .vpimg{display:block;width:230px;max-width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin:-2px -4px 6px;cursor:zoom-in}
 #vpLb{position:fixed;inset:0;z-index:90;background:#000d;display:flex;align-items:center;justify-content:center}#vpLb img{max-width:96vw;max-height:92vh;border-radius:10px}
 #vpC button{width:46px;border:0;border-radius:50%;color:#fff;background:linear-gradient(135deg,#14b88f,#6366f1)}
@@ -616,11 +620,19 @@ body,[data-theme=dark] body{background:var(--page) var(--pat) var(--patpos)/cove
 <div class="wgph"><div id="wgPv">🏪</div><div><button id="wgPick" type="button">Choose shop photo</button><small>Shown in your chat header and on receipts</small></div><input id="wgFile" type="file" accept="image/*" hidden></div>
 <label class="wgl">Shop / Site name</label><input id="wgName" class="nin" maxlength="40" placeholder="My Shop">
 <label class="wgl">bKash / Nagad number (optional)</label><input id="wgPay" class="nin" maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX">
+<label class="wgl">Shop phone (printed on cash memos)</label><input id="wgTel" class="nin" maxlength="20" inputmode="tel" placeholder="01XXXXXXXXX">
+<label class="wgl">Default delivery charge (BDT)</label><input id="wgDel" class="nin" type="number" min="0" inputmode="decimal" placeholder="60">
 <label class="wgl">Direct link (Facebook page, bio, WhatsApp)</label><textarea id="wgLink" class="wgt" readonly rows="2"></textarea>
 <div class="wgr"><button id="wgCopyL">Copy link</button><button id="wgOpen">Open &amp; test</button></div>
 <label class="wgl">Embed code (Blogger, WordPress, any site)</label><textarea id="wgCode" class="wgt" readonly rows="3"></textarea>
 <div class="wgr"><button id="wgCopyC">Copy code</button><button id="wgClose">Close</button></div></div></div>
-<div id="vps" class="hide"><div class="vph"><button id="vpBack">←</button><b id="vpT">Customers / Visitors</b><button id="vpPdf" class="hide">PDF</button></div><div id="vpL"></div><div id="vpM" class="hide"></div><form id="vpC" class="hide"><button type="button" id="vpAt" aria-label="Photo">📷</button><input type="file" id="vpPf" accept="image/*" hidden><input id="vpI" maxlength="2000" placeholder="Reply…" autocomplete="off"><button>➤</button></form></div>
+<div id="bls" class="sheet hide"><div class="box" style="padding:20px 18px;text-align:left"><h3 style="margin:0 0 6px">🧾 Send Bill / Invoice</h3>
+<label class="wgl">Item name(s)</label><input id="blItem" class="nin" maxlength="120" placeholder="e.g. Blue T-shirt (L)">
+<div class="blg"><div><label class="wgl">Quantity</label><input id="blQ" class="nin" type="number" min="1" value="1" inputmode="numeric"></div><div><label class="wgl">Item price (BDT)</label><input id="blP" class="nin" type="number" min="0" inputmode="decimal"></div></div>
+<label class="wgl">Delivery charge (BDT)</label><input id="blD" class="nin" type="number" min="0" inputmode="decimal">
+<div class="bltot"><span>Total payable</span><b id="blT">BDT 0</b></div>
+<div class="wgr"><button id="blSend">Send bill</button><button id="blCancel">Cancel</button></div></div></div>
+<div id="vps" class="hide"><div class="vph"><button id="vpBack">←</button><b id="vpT">Customers / Visitors</b><button id="vpPdf" class="hide">PDF</button></div><div id="vpL"></div><div id="vpM" class="hide"></div><form id="vpC" class="hide"><button type="button" id="vpBill" aria-label="Send bill">🧾</button><button type="button" id="vpAt" aria-label="Photo">📷</button><input type="file" id="vpPf" accept="image/*" hidden><input id="vpI" maxlength="2000" placeholder="Reply…" autocomplete="off"><button>➤</button></form></div>
 <div id="ucs" class="sheet hide"><div class="box uc"><div class="ucav"><div class="av" id="ucAv"></div></div><h2 id="ucName"></h2><p class="ucst" id="ucSt"></p><div class="ucanon hide" id="ucAnon"><b data-i="ucHidden"></b><small data-i="ucHiddenSub"></small></div><div class="ucrow hide" id="ucRow"><span class="ucic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><small data-i="ucMail"></small><b id="ucMail"></b></span><button id="ucCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div><button class="ucgo" id="ucGo" data-i="ucMsg"></button></div></div>
 <div id="bbs" class="sheet hide"><div class="box" style="padding:0"><div class="bbhd"><button id="bbCancel"></button><span id="bbTitle"></span><button id="bbSave"></button></div><div class="bbpv"><div class="b me" id="bbPv"></div></div><div class="bbnote" id="bbNote"></div><div class="bbg" id="bbGrid"></div></div></div>
 <div id="cm" class="sheet hide"><div class="box"><div class="mact"><button id="cmBub"><span data-i="chatBubble"></span></button><button id="cmWp"><span data-i="wallpaper"></span></button><button id="cmExp"><span data-i="expChat"></span></button><button id="cmHide"><span></span></button><button id="cmPoll"><span data-i="poll"></span></button><button id="cmLoc"><span data-i="locShare"></span></button><button id="cmMute"><span></span></button><button id="cmBlock" class="rd"><span></span></button><button id="cmPin"><span></span></button><button id="cmRep" class="rd"><span></span></button></div></div></div>
@@ -1452,11 +1464,11 @@ $('#list').addEventListener('click',e=>{const a=e.target.closest('.av'),r=a&&a.c
 $('#cav').addEventListener('click',e=>{if(cur&&!curG&&!curO){e.stopPropagation();e.stopImmediatePropagation();openUCard(cur)}},true);
 /* ---------- chat widget link/embed generator ---------- */
 const wgKey=()=>'kcWg_'+me.uid;
-function wgVals(){return{n:$('#wgName').value.trim(),p:$('#wgPay').value.trim()}}
+function wgVals(){return{n:$('#wgName').value.trim(),p:$('#wgPay').value.trim(),d:$('#wgDel').value.trim(),t:$('#wgTel').value.trim()}}
 function wgPaint(){const v=wgVals(),u=new URL('widget.html',location.href),j=new URL('widget.js',location.href).href,q=x=>String(x).replace(/"/g,'&quot;');
   u.searchParams.set('siteId',me.uid);if(v.n)u.searchParams.set('name',v.n);if(v.p)u.searchParams.set('pay',v.p);
   $('#wgLink').value=u.href;$('#wgCode').value='<script src="'+j+'" async\n  data-site-id="'+me.uid+'"'+(v.n?' data-name="'+q(v.n)+'"':'')+(v.p?' data-pay="'+q(v.p)+'"':'')+'><\/script>';
-  const o={n:v.n,p:v.p};try{localStorage[wgKey()]=JSON.stringify(o)}catch(e){}return o}
+  const o={n:v.n,p:v.p,d:v.d,t:v.t};try{localStorage[wgKey()]=JSON.stringify(o)}catch(e){}return o}
 let wgPh='';
 function wgPv(){const e=$('#wgPv');e.style.backgroundImage=wgPh?'url('+wgPh+')':'';e.textContent=wgPh?'':'🏪'}
 function wgSave(){const o=wgPaint();try{db.ref('users/'+me.uid+'/wg').set(o).catch(()=>{});
@@ -1467,9 +1479,9 @@ $('#wgFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)retu
     x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);wgPh=c.toDataURL('image/jpeg',.82);wgPv();wgSave();toast('Shop photo saved')};
   im.onerror=()=>toast('Could not read that image');im.src=u};
 $('#wgBtn').onclick=()=>{let o={};try{o=JSON.parse(localStorage[wgKey()]||'null')||(myData&&myData.wg)||{}}catch(e){}
-  $('#wgName').value=o.n||'';$('#wgPay').value=o.p||'';wgPaint();wgPv();$('#wgs').classList.remove('hide');
+  $('#wgName').value=o.n||'';$('#wgPay').value=o.p||'';$('#wgTel').value=o.t||'';$('#wgDel').value=o.d||'';wgPaint();wgPv();$('#wgs').classList.remove('hide');
   db.ref('widgetShops/'+me.uid).get().then(s=>{const v=s.val();if(!v)return;wgPh=v.ph||'';wgPv();if(!$('#wgName').value&&v.n)$('#wgName').value=v.n;if(!$('#wgPay').value&&v.p)$('#wgPay').value=v.p;wgPaint()}).catch(()=>{})};
-$('#wgName').oninput=$('#wgPay').oninput=wgPaint;$('#wgName').onchange=$('#wgPay').onchange=wgSave;
+['#wgName','#wgPay','#wgTel','#wgDel'].forEach(x=>{$(x).oninput=wgPaint;$(x).onchange=wgSave});
 const wgCopy=(el,msg)=>{el.select();try{navigator.clipboard.writeText(el.value)}catch(e){document.execCommand('copy')}toast(msg)};
 $('#wgCopyL').onclick=()=>wgCopy($('#wgLink'),'Link copied');$('#wgCopyC').onclick=()=>wgCopy($('#wgCode'),'Embed code copied');
 $('#wgOpen').onclick=()=>window.open($('#wgLink').value,'_blank');
@@ -1494,11 +1506,13 @@ function wgRender(){const gs=Object.values(WG).sort((a,b)=>(b.ms.length?b.ms[b.m
   $('#vpRow').classList.toggle('hide',!gs.length);$('#vpSub').textContent=gs.length+' conversation'+(gs.length>1?'s':'');$('#vpBd').textContent=un;$('#vpBd').classList.toggle('hide',!un);
   if($('#vps').classList.contains('hide'))return;
   if(wgCurId){const g=WG[wgCurId];if(!g)return;const B=$('#vpM'),n=B.scrollHeight-B.scrollTop-B.clientHeight<140;B.innerHTML='';
-    g.ms.forEach(m=>{const d=document.createElement('div');d.className='vpg'+(m.from===me.uid?' me':'');d.innerHTML=(m.img?'<img class="vpimg" src="'+m.img+'">':'')+(m.img&&m.text==='📷 Photo'?'':esc(m.text))+(m.order?'<button>📄 Receipt PDF</button>':'')+'<small>'+wgTime(m.ts)+'</small>';
-      if(m.order)d.querySelector('button').onclick=()=>wgReceipt(m.order);const vi=d.querySelector('img.vpimg');if(vi)vi.onclick=()=>wgLb(m.img);B.appendChild(d)});if(n)B.scrollTop=B.scrollHeight;return}
+    g.ms.forEach(m=>{const bl=wgBill(m),d=document.createElement('div');d.className='vpg'+(m.from===me.uid?' me':'')+(bl?' bl':'');d.innerHTML=bl?wgBillHtml(bl,g,m):(m.img?'<img class="vpimg" src="'+m.img+'">':'')+(m.img&&m.text==='📷 Photo'?'':esc(m.text))+(m.order?'<button>📄 Cash memo PDF</button>':'')+'<small>'+wgTime(m.ts)+'</small>';
+      if(bl){const o=wgPaidOrder(g,bl.id),rb=d.querySelector('.bpr');if(o&&rb)rb.onclick=()=>wgReceipt(o)}else if(m.order)d.querySelector('button').onclick=()=>wgReceipt(m.order);const vi=d.querySelector('img.vpimg');if(vi)vi.onclick=()=>wgLb(m.img);
+    if(m.from===me.uid)holdDel(d,'vpdl',()=>db.ref('widgetChats/'+me.uid+'/'+wgCurId+'/messages/'+m.k).remove().catch(()=>toast('Could not delete')));
+    B.appendChild(d)});if(n)B.scrollTop=B.scrollHeight;return}
   const L=$('#vpL');L.innerHTML=gs.length?'':'<p class="bbnote" style="text-align:center;padding:40px 10px">No customer chats yet.<br>Share your widget link to get started.</p>';
   gs.forEach(g=>{const l=g.ms[g.ms.length-1],u=wgUnread(g),cu=g.ms.some(m=>m.order),d=document.createElement('div');d.className='vpi';
-    d.innerHTML='<span class="vpav">'+esc(wgName(g).charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(wgName(g))+'<em class="'+(cu?'c':'')+'">'+(cu?'Customer':'Visitor')+'</em></b><small>'+esc(l?(l.order?'🛒 Order':l.text):'')+'</small></span>'+(u?'<span class="vpb">'+u+'</span>':'');
+    d.innerHTML='<span class="vpav">'+esc(wgName(g).charAt(0).toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(wgName(g))+'<em class="'+(cu?'c':'')+'">'+(cu?'Customer':'Visitor')+'</em></b><small>'+esc(l?(l.order?'🛒 Order':(l.text.slice(0,7)==='KCBILL:'?'🧾 Bill sent':l.text)):'')+'</small></span>'+(u?'<span class="vpb">'+u+'</span>':'');
     d.onclick=()=>wgOpen(g.id);L.appendChild(d)})}
 function wgOpen(id){wgCurId=id;wgSeen(id);$('#vpT').textContent=wgName(WG[id]);$('#vpL').classList.add('hide');$('#vpM').classList.remove('hide');$('#vpC').classList.remove('hide');$('#vpPdf').classList.remove('hide');wgRender();$('#vpM').scrollTop=1e9}
 function wgList(){wgCurId=null;$('#vpT').textContent='Customers / Visitors';$('#vpL').classList.remove('hide');$('#vpM').classList.add('hide');$('#vpC').classList.add('hide');$('#vpPdf').classList.add('hide');wgRender()}
@@ -1522,8 +1536,43 @@ async function pdfFrom(el,fn){if(!window.html2canvas)await ldS('https://cdnjs.cl
 async function wgPdf(html,fn){toast('Preparing PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';h.innerHTML=html;document.body.appendChild(h);
   try{await pdfFrom(h.firstChild,fn)}catch(e){toast('PDF failed. Check internet.');console.error(e)}h.remove()}
 const wgShop=()=>{try{return(JSON.parse(localStorage[wgKey()]||'null')||{}).n||(myData&&myData.wg&&myData.wg.n)||me.name}catch(e){return me.name}};
-function wgReceipt(o){const r=(a,b)=>b?'<tr><td style="padding:7px 0;color:#667;width:130px">'+a+'</td><td style="padding:7px 0;font-weight:600">'+esc(b)+'</td></tr>':'';
-  wgPdf('<div style="width:560px;padding:34px;background:#fff;color:#14202b;font:15px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14b88f;padding-bottom:12px"><div style="display:flex;align-items:center;gap:12px">'+(wgPh?'<img src="'+wgPh+'" style="width:56px;height:56px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:24px;font-weight:800">'+esc(wgShop())+'</div><div style="color:#667">Cash Memo / Receipt</div></div></div><div style="text-align:right;color:#667;font-size:13px">#'+esc(o.id)+'<br>'+esc(o.date)+'</div></div><table style="width:100%;margin-top:14px;border-collapse:collapse">'+r('Customer',o.name)+r('Phone',o.phone)+r('Address',o.addr)+r('Item / Note',o.item)+r('Payment',o.method)+r('TrxID',o.trx)+'</table><div style="margin-top:22px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div></div>','receipt-'+o.id+'.pdf')}
+function memoHtml(o,shop,tel,logo){
+  const E=esc,fm=n=>n==null||n===''?'To be confirmed':'BDT '+Number(n).toLocaleString('en-US'),
+  row=(a,b)=>b?'<tr><td style="padding:4px 0;color:#667;width:110px">'+a+'</td><td style="padding:4px 0;font-weight:600">'+E(b)+'</td></tr>':'',
+  th='padding:9px 8px;font-size:12px;color:#fff;background:#14b88f;',td='padding:9px 8px;border-bottom:1px solid #e6eaee;',
+  hd='margin-top:18px;font-weight:800;font-size:11.5px;color:#667;letter-spacing:.7px',
+  un=o.price!=null&&o.price!=='',qty=o.qty||1,amt=un?o.price*qty:null,
+  col=o.status==='Cash on Delivery'?'#6366f1':(/^Paid/.test(o.status||'')?'#0f9a78':'#d97706');
+  return '<div style="width:560px;padding:32px;background:#fff;color:#14202b;font:14px/1.5 system-ui,Noto Sans Bengali,sans-serif">'+
+  '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #14b88f;padding-bottom:14px"><div style="display:flex;gap:12px;align-items:center">'+(logo?'<img src="'+logo+'" style="width:58px;height:58px;border-radius:14px;object-fit:cover">':'')+'<div><div style="font-size:23px;font-weight:800">'+E(shop)+'</div>'+(tel?'<div style="color:#667">Phone: '+E(tel)+'</div>':'')+'<div style="color:#14b88f;font-weight:700;font-size:12px;letter-spacing:.6px">CASH MEMO / RECEIPT</div></div></div><div style="text-align:right;color:#667;font-size:12.5px">Receipt <b style="color:#14202b">#'+E(o.id)+'</b><br>'+E(o.date)+'</div></div>'+
+  '<div style="'+hd+'">CUSTOMER INFO</div><table style="width:100%;border-collapse:collapse">'+row('Name',o.name)+row('Phone',o.phone)+row('Address',o.addr)+'</table>'+
+  '<div style="'+hd+'">BILLING DETAILS</div><table style="width:100%;border-collapse:collapse;margin-top:6px"><tr><th style="'+th+'text-align:left">Item name</th><th style="'+th+'text-align:center">Qty</th><th style="'+th+'text-align:right">Item price</th><th style="'+th+'text-align:right">Amount</th></tr>'+
+  '<tr><td style="'+td+'">'+E(o.item)+'</td><td style="'+td+'text-align:center">'+E(qty)+'</td><td style="'+td+'text-align:right">'+(un?fm(o.price):'To be confirmed')+'</td><td style="'+td+'text-align:right">'+(un?fm(amt):'-')+'</td></tr>'+
+  '<tr><td colspan="3" style="'+td+'text-align:right;color:#667">Delivery charge</td><td style="'+td+'text-align:right">'+(o.del!=null?fm(o.del):'To be confirmed')+'</td></tr>'+
+  '<tr><td colspan="3" style="padding:12px 8px;text-align:right;font-weight:800;font-size:15px">Total amount</td><td style="padding:12px 8px;text-align:right;font-weight:800;font-size:16px;color:#0f9a78">'+(o.total!=null?fm(o.total):'To be confirmed')+'</td></tr></table>'+
+  '<div style="'+hd+'">PAYMENT &amp; STATUS</div><table style="width:100%;border-collapse:collapse">'+row('Method',o.method)+row('TrxID',o.trx)+'</table>'+
+  '<div style="margin-top:8px"><span style="display:inline-block;padding:5px 14px;border-radius:14px;font-weight:700;font-size:13px;color:'+col+';background:'+col+'1f;border:1px solid '+col+'55">'+E(o.status||'Payment Pending')+'</span></div>'+
+  '<div style="margin-top:26px;padding:12px;border-radius:12px;background:#14b88f1c;text-align:center;font-weight:700">Thank you for your order!</div>'+
+  '<div style="margin-top:10px;text-align:center;font-size:11px;color:#8a98a4">Computer-generated receipt via KodoChat &bull; No signature required</div></div>'}
+function holdDel(d,cls,del){let t,x=0,y=0;const show=()=>{if(navigator.vibrate)navigator.vibrate(15);holdDel.ts=Date.now();if(d.querySelector('.'+cls))return;const b=document.createElement('button');b.className=cls;b.textContent='🗑 Delete message';b.onclick=ev=>{ev.stopPropagation();del()};d.appendChild(b)};
+  const st=e=>{const p=e.touches?e.touches[0]:e;x=p.clientX;y=p.clientY;clearTimeout(t);t=setTimeout(show,520)},mv=e=>{const p=e.touches?e.touches[0]:e;if(Math.abs(p.clientX-x)>8||Math.abs(p.clientY-y)>8)clearTimeout(t)},en=()=>clearTimeout(t);
+  d.addEventListener('touchstart',st,{passive:true});d.addEventListener('touchmove',mv,{passive:true});d.addEventListener('touchend',en);d.addEventListener('touchcancel',en);
+  d.addEventListener('mousedown',st);d.addEventListener('mouseup',en);d.addEventListener('mouseleave',en);d.addEventListener('contextmenu',e=>{e.preventDefault();show()})}
+if(!window._holdBound){window._holdBound=1;document.addEventListener('click',e=>{if(Date.now()-(holdDel.ts||0)<500||e.target.closest('.dl,.vpdl'))return;document.querySelectorAll('.dl,.vpdl').forEach(x=>x.remove())})}
+const fmB=n=>n==null||n===''?'To be confirmed':'BDT '+Number(n).toLocaleString('en-US');
+function wgCfg(){let o={};try{o=JSON.parse(localStorage[wgKey()]||'null')||{}}catch(e){}const w=(myData&&myData.wg)||{};return{n:o.n||w.n||'',p:o.p||w.p||'',d:(o.d!=null&&o.d!=='')?o.d:(w.d||''),t:o.t||w.t||''}}
+function wgReceipt(o){const c=wgCfg();wgPdf(memoHtml(o,o.shop||wgShop(),o.tel||c.t||c.p,wgPh),'cash-memo-'+o.id+'.pdf')}
+function wgBill(m){if(m.from!==me.uid||typeof m.text!=='string'||m.text.slice(0,7)!=='KCBILL:')return null;try{const b=JSON.parse(m.text.slice(7));return b&&b.id?b:null}catch(e){return null}}
+const wgPaidOrder=(g,id)=>(g.ms.find(x=>x.order&&x.order.billId===id)||{}).order;
+function wgBillHtml(b,g,m){const o=wgPaidOrder(g,b.id);return '<div class="bch">🧾 Bill #'+esc(b.id)+'</div><div class="bcr"><span>Item</span><b>'+esc(b.item)+'</b></div><div class="bcr"><span>Quantity</span><b>'+esc(b.qty)+'</b></div><div class="bcr"><span>Item price</span><b>'+fmB(b.price)+'</b></div><div class="bcr"><span>Delivery</span><b>'+fmB(b.del)+'</b></div><div class="bct"><span>Total payable</span><b>'+fmB(b.total)+'</b></div><div class="bcs">'+(o?'✓ Confirmed by customer · '+esc(o.status||''):'⏳ Waiting for customer')+'</div>'+(o?'<button class="bpr">📄 Cash memo PDF</button>':'')+'<small>'+wgTime(m.ts)+'</small>'}
+function blCalc(){const q=Math.max(1,parseInt($('#blQ').value)||1),p=parseFloat($('#blP').value)||0,d=parseFloat($('#blD').value)||0,t=q*p+d;$('#blT').textContent=fmB(t);return{q,p,d,t}}
+$('#vpBill').onclick=()=>{if(!wgCurId)return;$('#blItem').value='';$('#blQ').value=1;$('#blP').value='';$('#blD').value=wgCfg().d||0;blCalc();$('#bls').classList.remove('hide')};
+['#blQ','#blP','#blD'].forEach(x=>$(x).oninput=blCalc);
+$('#blCancel').onclick=()=>$('#bls').classList.add('hide');
+$('#bls').onclick=e=>{if(e.target.id==='bls')$('#bls').classList.add('hide')};
+$('#blSend').onclick=()=>{const item=$('#blItem').value.trim(),c=blCalc();if(!item||!(c.p>0)){toast('Enter the item name and price');return}if(!wgCurId)return;
+  const cfg=wgCfg(),b={id:'B'+Date.now().toString(36).toUpperCase().slice(-5),item,qty:c.q,price:c.p,del:c.d,total:c.t,shop:cfg.n||me.name,tel:cfg.t||cfg.p||''};
+  db.ref('widgetChats/'+me.uid+'/'+wgCurId+'/messages').push({from:me.uid,text:'KCBILL:'+JSON.stringify(b),ts:Date.now()}).then(()=>{$('#bls').classList.add('hide');toast('Bill sent')}).catch(()=>toast('Send failed'))};
 $('#vpPdf').onclick=()=>{const g=WG[wgCurId];if(!g)return;
   wgPdf('<div style="width:560px;padding:30px;background:#fff;color:#14202b;font:14px/1.5 system-ui,\'Noto Sans Bengali\',sans-serif"><div style="font-size:20px;font-weight:800">'+esc(wgShop())+' – chat with '+esc(wgName(g))+'</div><div style="color:#667;margin-bottom:14px">Exported '+esc(new Date().toLocaleString())+'</div>'+
   g.ms.map(m=>'<div style="margin:8px 0;padding:9px 12px;border-radius:12px;background:'+(m.from===me.uid?'#e3f8f1':'#f1f3f6')+'"><div style="font-size:11px;color:#667">'+(m.from===me.uid?'You':esc(wgName(g)))+' · '+esc(wgTime(m.ts))+'</div><div style="white-space:pre-wrap">'+esc(m.text)+'</div></div>').join('')+'</div>','chat-'+g.id.slice(-6)+'.pdf')};
